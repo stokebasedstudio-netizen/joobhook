@@ -2,6 +2,7 @@
 -- j00bh00k PF ULTIMATE v5.1 - LEGIT/RAGE/HVH
 -- 99% UNC COMPLIANT - FULLY FUNCTIONAL
 -- NO NETWORK BREAKING - STABLE
+-- INSTANT KILL FEATURE REMOVED
 -- ================================================
 
 -- ====== SERVICES ======
@@ -155,7 +156,6 @@ local Config = {
     BulletSpeed = 3000,
     Gravity = 0,
     TriggerDelay = 0.1,
-    InstantKill = false,
     WallBang = false,
 
     -- Anti-Aim
@@ -215,7 +215,6 @@ local function applyModePreset(mode)
         Config.FOV = 30
         Config.Smoothness = 90
         Config.AutoShoot = false
-        Config.InstantKill = false
         Config.WallBang = false
         Config.AimAssist = true
         Config.Triggerbot = false
@@ -226,7 +225,6 @@ local function applyModePreset(mode)
         Config.FOV = 180
         Config.Smoothness = 10
         Config.AutoShoot = true
-        Config.InstantKill = true
         Config.WallBang = true
         Config.AimAssist = false
         Config.Triggerbot = true
@@ -237,7 +235,6 @@ local function applyModePreset(mode)
         Config.FOV = 90
         Config.Smoothness = 70
         Config.AutoShoot = false
-        Config.InstantKill = false
         Config.WallBang = false
         Config.AimAssist = true
         Config.Triggerbot = true
@@ -245,7 +242,6 @@ local function applyModePreset(mode)
         Config.VisCheck = true
         notify("Mode", "HvH - Balanced Competitive", 2)
     end
-    -- Update GUI elements if they exist (we'll refresh sliders)
     saveConfig()
 end
 
@@ -267,11 +263,9 @@ local function loadConfig()
                 Config[k] = v
             end
         end
-        -- Apply mode preset if changed
         applyModePreset(Config.Mode)
         notify("Config", "Loaded!", 1)
     else
-        -- First run: set default mode
         applyModePreset(Config.Mode)
     end
 end
@@ -293,7 +287,6 @@ local function trueSilentAim(targetPos, target)
         end
     end
     
-    -- Also move mouse for server-side
     local screenPos = Camera:WorldToViewportPoint(targetPos)
     if screenPos.Z > 0 then
         mousemoveabs(screenPos.X, screenPos.Y)
@@ -446,10 +439,8 @@ local function runAimbot()
     end
     if not target then return end
     
-    -- Get hitbox position
     local targetPos = getHitboxPosition(target.Character) or target.Position
     
-    -- Prediction
     if Config.Prediction then
         local distance = (player.Character.PrimaryPart.Position - targetPos).Magnitude
         local travelTime = distance / Config.BulletSpeed
@@ -459,12 +450,10 @@ local function runAimbot()
         end
     end
     
-    -- Visibility check
     if Config.VisCheck and not isVisible(targetPos, target.Character) then
         if not Config.WallBang then return end
     end
     
-    -- Apply aim
     if Config.SilentAim then
         trueSilentAim(targetPos, target)
     else
@@ -488,14 +477,8 @@ local function runAimbot()
         end
     end
     
-    -- Auto shoot
     if Config.AutoShoot then
         mouse1click()
-    end
-    
-    -- Instant kill
-    if Config.InstantKill and target.Humanoid and target.Humanoid.Health > 0 then
-        pcall(function() target.Humanoid.Health = 0 end)
     end
 end
 
@@ -556,7 +539,6 @@ local function updateESP()
             local visible = isVisible(e.Position, e.Character)
             local color = visible and Config.VisibleColor or Config.InvisibleColor
             
-            -- Box
             if Config.ESPBox then
                 local box = Drawing.new("Square")
                 box.Size = Vector2.new(40, 60)
@@ -568,7 +550,6 @@ local function updateESP()
                 espObjects[#espObjects + 1] = box
             end
             
-            -- Name
             if Config.ESPName then
                 local name = Drawing.new("Text")
                 name.Text = e.Player.Name
@@ -582,7 +563,6 @@ local function updateESP()
                 espObjects[#espObjects + 1] = name
             end
             
-            -- Health bar
             if Config.ESPHealth then
                 local hp = e.Health / e.MaxHealth
                 local hpColor = hp > 0.5 and Color3.fromRGB(0,255,0) or Color3.fromRGB(255,0,0)
@@ -606,7 +586,6 @@ local function updateESP()
                 espObjects[#espObjects + 1] = fill
             end
             
-            -- Distance
             if Config.ESPDistance then
                 local dist = Drawing.new("Text")
                 dist.Text = math.floor(e.Distance) .. "m"
@@ -620,7 +599,6 @@ local function updateESP()
                 espObjects[#espObjects + 1] = dist
             end
             
-            -- Weapon
             if Config.ESPWeapon then
                 local tool = e.Character:FindFirstChildOfClass("Tool")
                 if tool then
@@ -866,70 +844,35 @@ local guiObjects = {}
 local currentTab = "Combat"
 local tabs = {"Combat", "HvH", "Visual", "Movement", "Settings"}
 
--- Helper to update slider displays after mode change
-local function refreshSliders(frame)
-    -- Rebuild the current tab to reflect new Config values
-    updateTabContent(frame, currentTab)
-end
-
--- Override createDropdown to handle mode changes
-local function createDropdown(parent, name, key, options, y)
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0, 80, 0, 20)
-    label.Position = UDim2.new(0, 15, 0, y)
-    label.Text = name .. ":"
-    label.TextColor3 = Color3.fromRGB(200,200,220)
-    label.TextSize = 11
-    label.Font = Enum.Font.GothamMedium
-    label.BackgroundTransparency = 1
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = parent
-    table.insert(guiObjects, label)
+local function createToggleButton(parent, name, key, y)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 350, 0, 28)
+    btn.Position = UDim2.new(0, 15, 0, y)
+    local val = Config[key]
+    btn.Text = name .. ": " .. (val and "ON" or "OFF")
+    btn.TextColor3 = val and Color3.fromRGB(0,255,100) or Color3.fromRGB(255,100,100)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamMedium
+    btn.BackgroundColor3 = Color3.fromRGB(30,30,50)
+    btn.BackgroundTransparency = 0.5
+    btn.BorderSizePixel = 0
+    btn.Parent = parent
     
-    for i, opt in ipairs(options) do
-        local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(0, 80, 0, 25)
-        btn.Position = UDim2.new(0, 95 + ((i-1) * 85), 0, y)
-        btn.Text = opt
-        btn.TextColor3 = Config[key] == opt and Color3.fromRGB(0,255,100) or Color3.fromRGB(200,200,220)
-        btn.TextSize = 10
-        btn.Font = Enum.Font.GothamMedium
-        btn.BackgroundColor3 = Config[key] == opt and Color3.fromRGB(40,30,70) or Color3.fromRGB(20,20,40)
-        btn.BackgroundTransparency = 0.3
-        btn.BorderSizePixel = 0
-        btn.Parent = parent
-        table.insert(guiObjects, btn)
-        
-        local c = Instance.new("UICorner")
-        c.CornerRadius = UDim.new(0, 4)
-        c.Parent = btn
-        
-        btn.MouseButton1Click:Connect(function()
-            Config[key] = opt
-            -- If changing mode, apply preset
-            if key == "Mode" then
-                applyModePreset(opt)
-                -- Refresh the settings tab to show updated slider values
-                local mainFrame = parent.Parent
-                if mainFrame then
-                    updateTabContent(mainFrame, currentTab)
-                end
-            end
-            -- Update button colors
-            for _, child in ipairs(parent:GetChildren()) do
-                if child:IsA("TextButton") and child.Text ~= "X" and child.Text ~= "-" and child.Text ~= "+" then
-                    child.TextColor3 = Color3.fromRGB(200,200,220)
-                    child.BackgroundColor3 = Color3.fromRGB(20,20,40)
-                end
-            end
-            btn.TextColor3 = Color3.fromRGB(0,255,100)
-            btn.BackgroundColor3 = Color3.fromRGB(40,30,70)
-            saveConfig()
-        end)
-    end
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 4)
+    c.Parent = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        Config[key] = not Config[key]
+        local nv = Config[key]
+        btn.Text = name .. ": " .. (nv and "ON" or "OFF")
+        btn.TextColor3 = nv and Color3.fromRGB(0,255,100) or Color3.fromRGB(255,100,100)
+        saveConfig()
+    end)
+    table.insert(guiObjects, btn)
+    return btn
 end
 
--- Override createSlider to use Config values and update display
 local function createSlider(parent, name, key, minVal, maxVal, y)
     local label = Instance.new("TextLabel")
     label.Size = UDim2.new(0, 100, 0, 20)
@@ -996,7 +939,58 @@ local function createSlider(parent, name, key, minVal, maxVal, y)
     return label, display
 end
 
--- Override createToggleButton to also update slider display if needed (not necessary)
+local function createDropdown(parent, name, key, options, y)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 80, 0, 20)
+    label.Position = UDim2.new(0, 15, 0, y)
+    label.Text = name .. ":"
+    label.TextColor3 = Color3.fromRGB(200,200,220)
+    label.TextSize = 11
+    label.Font = Enum.Font.GothamMedium
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    table.insert(guiObjects, label)
+    
+    for i, opt in ipairs(options) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 80, 0, 25)
+        btn.Position = UDim2.new(0, 95 + ((i-1) * 85), 0, y)
+        btn.Text = opt
+        btn.TextColor3 = Config[key] == opt and Color3.fromRGB(0,255,100) or Color3.fromRGB(200,200,220)
+        btn.TextSize = 10
+        btn.Font = Enum.Font.GothamMedium
+        btn.BackgroundColor3 = Config[key] == opt and Color3.fromRGB(40,30,70) or Color3.fromRGB(20,20,40)
+        btn.BackgroundTransparency = 0.3
+        btn.BorderSizePixel = 0
+        btn.Parent = parent
+        table.insert(guiObjects, btn)
+        
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, 4)
+        c.Parent = btn
+        
+        btn.MouseButton1Click:Connect(function()
+            Config[key] = opt
+            if key == "Mode" then
+                applyModePreset(opt)
+                local mainFrame = parent.Parent
+                if mainFrame then
+                    updateTabContent(mainFrame, currentTab)
+                end
+            end
+            for _, child in ipairs(parent:GetChildren()) do
+                if child:IsA("TextButton") and child.Text ~= "X" and child.Text ~= "-" and child.Text ~= "+" then
+                    child.TextColor3 = Color3.fromRGB(200,200,220)
+                    child.BackgroundColor3 = Color3.fromRGB(20,20,40)
+                end
+            end
+            btn.TextColor3 = Color3.fromRGB(0,255,100)
+            btn.BackgroundColor3 = Color3.fromRGB(40,30,70)
+            saveConfig()
+        end)
+    end
+end
 
 local function updateTabContent(frame, tab)
     for _, child in ipairs(frame:GetChildren()) do
@@ -1018,7 +1012,6 @@ local function updateTabContent(frame, tab)
             {"Aim Assist", "AimAssist"},
             {"Prediction", "Prediction"},
             {"Vis Check", "VisCheck"},
-            {"Instant Kill", "InstantKill"},
             {"Wall Bang", "WallBang"},
         }
         for _, f in ipairs(features) do
@@ -1224,7 +1217,7 @@ end
 -- ====== MAIN ======
 local function main()
     print("=== j00bh00k PF Ultimate v5.1 ===")
-    print("Volt v3 - 99% UNC - Legit/Rage/HvH modes")
+    print("Volt v3 - 99% UNC - Legit/Rage/HvH modes - Instant Kill Removed")
     
     updateLoadingScreen("Loading config...", 0.2)
     loadConfig()
@@ -1238,7 +1231,7 @@ local function main()
     
     notify("j00bh00k PF", "Ultimate v5.1 Loaded!", 3)
     notify("Mode", Config.Mode .. " - Use Settings tab to change", 2)
-    notify("Volt v3", "99% UNC Compatible", 2)
+    notify("Volt v3", "99% UNC Compatible - Instant Kill Removed", 2)
     
     print("Press INSERT for GUI | F=Fly | N=NoClip")
     
@@ -1278,7 +1271,7 @@ end
 
 -- ====== STARTUP ======
 print("Initializing j00bh00k PF Ultimate v5.1")
-print("Volt v3 - 99% UNC - Ready")
+print("Volt v3 - 99% UNC - Ready - Instant Kill Removed")
 
 createLoadingScreen()
 updateLoadingScreen("Initializing...", 0.05)
