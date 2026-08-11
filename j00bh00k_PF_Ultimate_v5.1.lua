@@ -1,5 +1,5 @@
 -- ================================================
--- j00bh00k PF ULTIMATE v5.1 - VOLT V3 READY
+-- j00bh00k PF ULTIMATE v5.1 - LEGIT/RAGE/HVH
 -- 99% UNC COMPLIANT - FULLY FUNCTIONAL
 -- NO NETWORK BREAKING - STABLE
 -- ================================================
@@ -141,6 +141,7 @@ end
 
 -- ====== CONFIG ======
 local Config = {
+    -- Aimbot
     Aimbot = true,
     SilentAim = true,
     Triggerbot = true,
@@ -156,22 +157,23 @@ local Config = {
     TriggerDelay = 0.1,
     InstantKill = false,
     WallBang = false,
+
+    -- Anti-Aim
     AntiAim = false,
     AntiAimType = "Desync",
     DesyncExtreme = true,
-    Resolver = true,
+
+    -- Visuals
     ESP = true,
     ESPBox = true,
     ESPBoxType = "Corner",
     ESPName = true,
     ESPHealth = true,
     ESPDistance = true,
-    ESPHeadDot = true,
     ESPWeapon = true,
     Chams = true,
     ChamsType = "Highlight",
     FOVCircle = true,
-    HitboxESP = false,
     GlowESP = false,
     Crosshair = true,
     CrosshairSize = 16,
@@ -179,6 +181,8 @@ local Config = {
     SniperScope = false,
     NoFog = false,
     RenderDistance = 500,
+
+    -- Movement
     ThirdPerson = false,
     BHop = false,
     Speed = false,
@@ -189,11 +193,15 @@ local Config = {
     JumpPower = 50,
     GravityModifier = 0,
     StrafeOptimizer = false,
+
+    -- Settings
     FOV = 90,
     Smoothness = 70,
     SpeedValue = 50,
-    Mode = "HvH",
+    Mode = "HvH",          -- "Legit", "HvH", "Rage"
     UpdateRate = 1,
+
+    -- Colors
     VisibleColor = Color3.fromRGB(0, 255, 0),
     InvisibleColor = Color3.fromRGB(255, 0, 0),
     ChamsColor = Color3.fromRGB(255, 0, 255),
@@ -201,11 +209,50 @@ local Config = {
     FOVColor = Color3.fromRGB(150, 50, 255),
 }
 
+-- ====== PRESET LOADER ======
+local function applyModePreset(mode)
+    if mode == "Legit" then
+        Config.FOV = 30
+        Config.Smoothness = 90
+        Config.AutoShoot = false
+        Config.InstantKill = false
+        Config.WallBang = false
+        Config.AimAssist = true
+        Config.Triggerbot = false
+        Config.SilentAim = true
+        Config.VisCheck = true
+        notify("Mode", "Legit - Small FOV, High Smoothness", 2)
+    elseif mode == "Rage" then
+        Config.FOV = 180
+        Config.Smoothness = 10
+        Config.AutoShoot = true
+        Config.InstantKill = true
+        Config.WallBang = true
+        Config.AimAssist = false
+        Config.Triggerbot = true
+        Config.SilentAim = true
+        Config.VisCheck = false
+        notify("Mode", "Rage - Wide FOV, Fast, Aggressive", 2)
+    else -- HvH (default)
+        Config.FOV = 90
+        Config.Smoothness = 70
+        Config.AutoShoot = false
+        Config.InstantKill = false
+        Config.WallBang = false
+        Config.AimAssist = true
+        Config.Triggerbot = true
+        Config.SilentAim = true
+        Config.VisCheck = true
+        notify("Mode", "HvH - Balanced Competitive", 2)
+    end
+    -- Update GUI elements if they exist (we'll refresh sliders)
+    saveConfig()
+end
+
 -- ====== CONFIG SYSTEM ======
 local function saveConfig()
     pcall(function()
         writefile("j00bh00k_config.txt", HttpService:JSONEncode(Config))
-        notify("Config", "Saved!", 1)
     end)
 end
 
@@ -220,7 +267,12 @@ local function loadConfig()
                 Config[k] = v
             end
         end
+        -- Apply mode preset if changed
+        applyModePreset(Config.Mode)
         notify("Config", "Loaded!", 1)
+    else
+        -- First run: set default mode
+        applyModePreset(Config.Mode)
     end
 end
 
@@ -247,81 +299,6 @@ local function trueSilentAim(targetPos, target)
         mousemoveabs(screenPos.X, screenPos.Y)
     end
     return true
-end
-
--- ====== RESOLVER (Heuristic - works without memory) ======
-local resolverData = {}
-
-local function resolveTarget(target)
-    if not Config.Resolver or not target then return target and target.Position end
-    
-    local id = target.Player.UserId
-    if not resolverData[id] then
-        resolverData[id] = { history = {}, pattern = "unknown", confidence = 0 }
-    end
-    
-    local data = resolverData[id]
-    local char = target.Character
-    if not char or not char.PrimaryPart then return target.Position end
-    
-    -- Store angle history
-    local angle = char.PrimaryPart.CFrame.Y
-    table.insert(data.history, { Angle = angle, Time = os.clock() })
-    if #data.history > 20 then table.remove(data.history, 1) end
-    
-    -- Detect pattern
-    if #data.history > 5 then
-        local angles = {}
-        for _, h in ipairs(data.history) do table.insert(angles, h.Angle) end
-        local avg = 0
-        for _, v in ipairs(angles) do avg = avg + v end
-        avg = avg / #angles
-        local variance = 0
-        for _, v in ipairs(angles) do variance = variance + (v - avg)^2 end
-        variance = variance / #angles
-        
-        if variance < 50 then data.pattern = "static"
-        elseif variance < 300 then data.pattern = "jitter"
-        elseif variance < 800 then data.pattern = "spin"
-        else data.pattern = "desync"
-        end
-    end
-    
-    -- Resolve
-    local predictedPos = target.Position
-    local offset = 1.5
-    
-    if data.pattern == "jitter" and #data.history > 3 then
-        local recent = {}
-        for i = math.max(1, #data.history - 5), #data.history do
-            if data.history[i] and data.history[i].Angle then
-                table.insert(recent, data.history[i].Angle)
-            end
-        end
-        if #recent > 0 then
-            local avgAngle = 0
-            for _, v in ipairs(recent) do avgAngle = avgAngle + v end
-            avgAngle = avgAngle / #recent
-            predictedPos = target.Position + Vector3.new(math.sin(avgAngle) * offset, 0.5, math.cos(avgAngle) * offset)
-        end
-    elseif data.pattern == "spin" and #data.history > 3 then
-        local lastAngle = data.history[#data.history].Angle or 0
-        local nextAngle = lastAngle + 5
-        predictedPos = target.Position + Vector3.new(math.sin(nextAngle) * offset, 0.5, math.cos(nextAngle) * offset)
-    elseif data.pattern == "desync" and #data.history > 5 then
-        local angles = {}
-        for _, h in ipairs(data.history) do
-            if h.Angle then table.insert(angles, h.Angle) end
-        end
-        if #angles > 3 then
-            table.sort(angles)
-            local median = angles[math.floor(#angles / 2)] or 0
-            local realAngle = median + 120
-            predictedPos = target.Position + Vector3.new(math.sin(realAngle) * offset, 0.5, math.cos(realAngle) * offset)
-        end
-    end
-    
-    return predictedPos
 end
 
 -- ====== ANTI-AIM ======
@@ -471,12 +448,6 @@ local function runAimbot()
     
     -- Get hitbox position
     local targetPos = getHitboxPosition(target.Character) or target.Position
-    
-    -- Apply resolver
-    if Config.Resolver then
-        local resolved = resolveTarget(target)
-        if resolved then targetPos = resolved end
-    end
     
     -- Prediction
     if Config.Prediction then
@@ -895,35 +866,70 @@ local guiObjects = {}
 local currentTab = "Combat"
 local tabs = {"Combat", "HvH", "Visual", "Movement", "Settings"}
 
-local function createToggleButton(parent, name, key, y)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 350, 0, 28)
-    btn.Position = UDim2.new(0, 15, 0, y)
-    local val = Config[key]
-    btn.Text = name .. ": " .. (val and "ON" or "OFF")
-    btn.TextColor3 = val and Color3.fromRGB(0,255,100) or Color3.fromRGB(255,100,100)
-    btn.TextSize = 11
-    btn.Font = Enum.Font.GothamMedium
-    btn.BackgroundColor3 = Color3.fromRGB(30,30,50)
-    btn.BackgroundTransparency = 0.5
-    btn.BorderSizePixel = 0
-    btn.Parent = parent
-    
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 4)
-    c.Parent = btn
-    
-    btn.MouseButton1Click:Connect(function()
-        Config[key] = not Config[key]
-        local nv = Config[key]
-        btn.Text = name .. ": " .. (nv and "ON" or "OFF")
-        btn.TextColor3 = nv and Color3.fromRGB(0,255,100) or Color3.fromRGB(255,100,100)
-        saveConfig()
-    end)
-    table.insert(guiObjects, btn)
-    return btn
+-- Helper to update slider displays after mode change
+local function refreshSliders(frame)
+    -- Rebuild the current tab to reflect new Config values
+    updateTabContent(frame, currentTab)
 end
 
+-- Override createDropdown to handle mode changes
+local function createDropdown(parent, name, key, options, y)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 80, 0, 20)
+    label.Position = UDim2.new(0, 15, 0, y)
+    label.Text = name .. ":"
+    label.TextColor3 = Color3.fromRGB(200,200,220)
+    label.TextSize = 11
+    label.Font = Enum.Font.GothamMedium
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    table.insert(guiObjects, label)
+    
+    for i, opt in ipairs(options) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 80, 0, 25)
+        btn.Position = UDim2.new(0, 95 + ((i-1) * 85), 0, y)
+        btn.Text = opt
+        btn.TextColor3 = Config[key] == opt and Color3.fromRGB(0,255,100) or Color3.fromRGB(200,200,220)
+        btn.TextSize = 10
+        btn.Font = Enum.Font.GothamMedium
+        btn.BackgroundColor3 = Config[key] == opt and Color3.fromRGB(40,30,70) or Color3.fromRGB(20,20,40)
+        btn.BackgroundTransparency = 0.3
+        btn.BorderSizePixel = 0
+        btn.Parent = parent
+        table.insert(guiObjects, btn)
+        
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, 4)
+        c.Parent = btn
+        
+        btn.MouseButton1Click:Connect(function()
+            Config[key] = opt
+            -- If changing mode, apply preset
+            if key == "Mode" then
+                applyModePreset(opt)
+                -- Refresh the settings tab to show updated slider values
+                local mainFrame = parent.Parent
+                if mainFrame then
+                    updateTabContent(mainFrame, currentTab)
+                end
+            end
+            -- Update button colors
+            for _, child in ipairs(parent:GetChildren()) do
+                if child:IsA("TextButton") and child.Text ~= "X" and child.Text ~= "-" and child.Text ~= "+" then
+                    child.TextColor3 = Color3.fromRGB(200,200,220)
+                    child.BackgroundColor3 = Color3.fromRGB(20,20,40)
+                end
+            end
+            btn.TextColor3 = Color3.fromRGB(0,255,100)
+            btn.BackgroundColor3 = Color3.fromRGB(40,30,70)
+            saveConfig()
+        end)
+    end
+end
+
+-- Override createSlider to use Config values and update display
 local function createSlider(parent, name, key, minVal, maxVal, y)
     local label = Instance.new("TextLabel")
     label.Size = UDim2.new(0, 100, 0, 20)
@@ -990,51 +996,7 @@ local function createSlider(parent, name, key, minVal, maxVal, y)
     return label, display
 end
 
-local function createDropdown(parent, name, key, options, y)
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0, 80, 0, 20)
-    label.Position = UDim2.new(0, 15, 0, y)
-    label.Text = name .. ":"
-    label.TextColor3 = Color3.fromRGB(200,200,220)
-    label.TextSize = 11
-    label.Font = Enum.Font.GothamMedium
-    label.BackgroundTransparency = 1
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = parent
-    table.insert(guiObjects, label)
-    
-    for i, opt in ipairs(options) do
-        local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(0, 80, 0, 25)
-        btn.Position = UDim2.new(0, 95 + ((i-1) * 85), 0, y)
-        btn.Text = opt
-        btn.TextColor3 = Config[key] == opt and Color3.fromRGB(0,255,100) or Color3.fromRGB(200,200,220)
-        btn.TextSize = 10
-        btn.Font = Enum.Font.GothamMedium
-        btn.BackgroundColor3 = Config[key] == opt and Color3.fromRGB(40,30,70) or Color3.fromRGB(20,20,40)
-        btn.BackgroundTransparency = 0.3
-        btn.BorderSizePixel = 0
-        btn.Parent = parent
-        table.insert(guiObjects, btn)
-        
-        local c = Instance.new("UICorner")
-        c.CornerRadius = UDim.new(0, 4)
-        c.Parent = btn
-        
-        btn.MouseButton1Click:Connect(function()
-            Config[key] = opt
-            for _, child in ipairs(parent:GetChildren()) do
-                if child:IsA("TextButton") and child.Text ~= "X" and child.Text ~= "-" and child.Text ~= "+" then
-                    child.TextColor3 = Color3.fromRGB(200,200,220)
-                    child.BackgroundColor3 = Color3.fromRGB(20,20,40)
-                end
-            end
-            btn.TextColor3 = Color3.fromRGB(0,255,100)
-            btn.BackgroundColor3 = Color3.fromRGB(40,30,70)
-            saveConfig()
-        end)
-    end
-end
+-- Override createToggleButton to also update slider display if needed (not necessary)
 
 local function updateTabContent(frame, tab)
     for _, child in ipairs(frame:GetChildren()) do
@@ -1078,7 +1040,6 @@ local function updateTabContent(frame, tab)
     elseif tab == "HvH" then
         local features = {
             {"Anti-Aim", "AntiAim"},
-            {"Resolver", "Resolver"},
             {"Extreme Desync", "DesyncExtreme"},
         }
         for _, f in ipairs(features) do
@@ -1139,7 +1100,7 @@ local function updateTabContent(frame, tab)
         y = y + 35
         createSlider(frame, "Smoothness", "Smoothness", 0, 100, y)
         y = y + 35
-        createDropdown(frame, "Mode", "Mode", {"HvH","Rage","Legit"}, y)
+        createDropdown(frame, "Mode", "Mode", {"Legit","HvH","Rage"}, y)
         y = y + 35
         
         local saveBtn = Instance.new("TextButton")
@@ -1208,7 +1169,7 @@ local function createGUI()
     local titleText = Instance.new("TextLabel")
     titleText.Size = UDim2.new(1, -40, 1, 0)
     titleText.Position = UDim2.new(0, 10, 0, 0)
-    titleText.Text = "j00bh00k PF Ultimate v5.1"
+    titleText.Text = "j00bh00k PF Ultimate v5.1 - Legit/Rage/HvH"
     titleText.TextColor3 = Color3.fromRGB(255,255,255)
     titleText.TextSize = 15
     titleText.Font = Enum.Font.GothamBold
@@ -1263,7 +1224,7 @@ end
 -- ====== MAIN ======
 local function main()
     print("=== j00bh00k PF Ultimate v5.1 ===")
-    print("Volt v3 - 99% UNC Compatible")
+    print("Volt v3 - 99% UNC - Legit/Rage/HvH modes")
     
     updateLoadingScreen("Loading config...", 0.2)
     loadConfig()
@@ -1276,7 +1237,7 @@ local function main()
     hideLoadingScreen()
     
     notify("j00bh00k PF", "Ultimate v5.1 Loaded!", 3)
-    notify("HvH Ready", "Aimbot | Silent Aim | ESP | Anti-Aim", 2)
+    notify("Mode", Config.Mode .. " - Use Settings tab to change", 2)
     notify("Volt v3", "99% UNC Compatible", 2)
     
     print("Press INSERT for GUI | F=Fly | N=NoClip")
