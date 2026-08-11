@@ -2,7 +2,7 @@
 -- j00bh00k PHANTOM FORCES ULTIMATE v5.1
 -- STEALTH ACTOR SYSTEM - HvH READY
 -- 2026 COMPATIBLE - VOLT OPTIMIZED
--- FIXED VERSION - ALL SYNTAX ERRORS CORRECTED
+-- NO TWEEN - NO SCANNER - STABLE
 -- ================================================
 
 -- ====== SERVICES ======
@@ -18,6 +18,122 @@ local Stats = game:GetService("Stats")
 local CoreGui = game:GetService("CoreGui")
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
+
+-- ====== LOADING SCREEN (NO TWEEN) ======
+local loadingGui = nil
+local loadingStatus = nil
+local loadingProgress = nil
+local loadingBar = nil
+
+local function createLoadingScreen()
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "LoadingScreen"
+    gui.ResetOnSpawn = false
+    gui.Parent = player.PlayerGui
+
+    local overlay = Instance.new("Frame")
+    overlay.Size = UDim2.new(1, 0, 1, 0)
+    overlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    overlay.BackgroundTransparency = 0.6
+    overlay.BorderSizePixel = 0
+    overlay.Parent = gui
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size = UDim2.new(0, 400, 0, 200)
+    mainFrame.Position = UDim2.new(0.5, -200, 0.5, -100)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(20, 15, 35)
+    mainFrame.BackgroundTransparency = 0.1
+    mainFrame.BorderSizePixel = 0
+    mainFrame.Parent = overlay
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = mainFrame
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 40)
+    title.Position = UDim2.new(0, 0, 0, 10)
+    title.Text = "j00bh00k PF Ultimate v5.1"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextSize = 18
+    title.Font = Enum.Font.GothamBold
+    title.BackgroundTransparency = 1
+    title.TextXAlignment = Enum.TextXAlignment.Center
+    title.Parent = mainFrame
+
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, 0, 0, 30)
+    status.Position = UDim2.new(0, 0, 0, 60)
+    status.Text = "Initializing..."
+    status.TextColor3 = Color3.fromRGB(200, 200, 220)
+    status.TextSize = 13
+    status.Font = Enum.Font.GothamMedium
+    status.BackgroundTransparency = 1
+    status.TextXAlignment = Enum.TextXAlignment.Center
+    status.Parent = mainFrame
+
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(0, 300, 0, 12)
+    barBg.Position = UDim2.new(0.5, -150, 0, 110)
+    barBg.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    barBg.BackgroundTransparency = 0.5
+    barBg.BorderSizePixel = 0
+    barBg.Parent = mainFrame
+
+    local barCorner = Instance.new("UICorner")
+    barCorner.CornerRadius = UDim.new(0, 6)
+    barCorner.Parent = barBg
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new(0, 0, 1, 0)
+    fill.BackgroundColor3 = Color3.fromRGB(150, 50, 255)
+    fill.BackgroundTransparency = 0.2
+    fill.BorderSizePixel = 0
+    fill.Parent = barBg
+
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0, 6)
+    fillCorner.Parent = fill
+
+    local progressLabel = Instance.new("TextLabel")
+    progressLabel.Size = UDim2.new(0, 100, 0, 20)
+    progressLabel.Position = UDim2.new(0.5, -50, 0, 130)
+    progressLabel.Text = "0%"
+    progressLabel.TextColor3 = Color3.fromRGB(200, 200, 220)
+    progressLabel.TextSize = 11
+    progressLabel.Font = Enum.Font.GothamMedium
+    progressLabel.BackgroundTransparency = 1
+    progressLabel.TextXAlignment = Enum.TextXAlignment.Center
+    progressLabel.Parent = mainFrame
+
+    loadingGui = gui
+    loadingStatus = status
+    loadingProgress = progressLabel
+    loadingBar = fill
+
+    return gui
+end
+
+local function updateLoadingScreen(statusText, progress)
+    if loadingStatus then
+        loadingStatus.Text = statusText
+    end
+    if loadingProgress then
+        loadingProgress.Text = math.floor(progress * 100) .. "%"
+    end
+    if loadingBar then
+        loadingBar.Size = UDim2.new(progress, 0, 1, 0)
+    end
+end
+
+local function hideLoadingScreen()
+    if loadingGui then
+        loadingGui.Enabled = false
+        task.wait(0.3)
+        loadingGui:Destroy()
+        loadingGui = nil
+    end
+end
 
 -- ====== FALLBACK FUNCTIONS ======
 if not mouse1click then
@@ -120,32 +236,6 @@ local Offsets = {
         Accuracy = 0xD0,
     }
 }
-
--- ====== DYNAMIC OFFSET SCANNER ======
-local function scanCurrentOffsets()
-    print("Scanning for current offsets...")
-    local found = 0
-    
-    pcall(function()
-        for i = 0x7F00000, 0x7FFFFFF, 0x1000 do
-            if found >= 5 then break end
-            local val = readMemory(i)
-            if val and type(val) == "number" then
-                if val == 100 and found == 0 then
-                    Offsets.Humanoid.Health = i - 0x100
-                    found = found + 1
-                end
-                if val == 16 and found == 1 then
-                    Offsets.Humanoid.WalkSpeed = i - 0x100
-                    found = found + 1
-                end
-            end
-        end
-    end)
-    
-    print("Found " .. found .. " dynamic offsets")
-    return found
-end
 
 -- ====== STEALTH ACTOR SYSTEM ======
 local stealthActor = nil
@@ -1997,15 +2087,24 @@ local function main()
     print("=== j00bh00k PF Ultimate v5.1 ===")
     print("Loading HvH features...")
 
-    scanCurrentOffsets()
+    updateLoadingScreen("Loading configuration...", 0.2)
     loadConfig()
+
+    updateLoadingScreen("Applying bypasses...", 0.4)
     fullByfronBypass()
 
     if Config.AntiScreenshot then antiScreenshot() end
     if Config.AntiReport then antiReport() end
 
+    updateLoadingScreen("Setting up network...", 0.6)
     setupNetworkManipulation()
+
+    updateLoadingScreen("Creating GUI...", 0.8)
     createGUI()
+
+    updateLoadingScreen("Ready!", 1.0)
+    task.wait(0.5)
+    hideLoadingScreen()
 
     notify("j00bh00k PF", "Ultimate v5.1 Loaded!", 3)
     notify("HvH Ready", "Anti-Aim Silent Aim Resolver Fake Lag", 2)
@@ -2057,6 +2156,10 @@ end
 print("Initializing j00bh00k PF Ultimate v5.1")
 print("Stealth Actor System - HvH Ready")
 
+-- Create loading screen immediately
+createLoadingScreen()
+updateLoadingScreen("Initializing...", 0.05)
+
 local function startScript()
     local code = string.dump(main)
     local success = executeInActor("(" .. code .. ")()")
@@ -2074,6 +2177,9 @@ if not success then
     print("Attempting fallback...")
     pcall(function()
         createGUI()
+        updateLoadingScreen("Fallback mode - Limited features", 1.0)
+        task.wait(1)
+        hideLoadingScreen()
         notify("j00bh00k PF", "Fallback mode - Limited features", 3)
     end)
 end
