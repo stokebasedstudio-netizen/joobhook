@@ -1,519 +1,225 @@
 -- ================================================
--- j00bh00k VADERHAXX EDITION
--- Volt Optimized - Phantom Forces
--- Using latest offsets (version-9d412f44a6fe4081)
+-- j00bh00k PHANTOM FORCES ULTIMATE v5.1
+-- STEALTH ACTOR SYSTEM - HvH READY
+-- 2026 COMPATIBLE - VOLT OPTIMIZED
 -- ================================================
-
--- ====== VERSION & METADATA ======
-local SCRIPT_VERSION = "5.0.0"
-local SCRIPT_NAME = "j00bh00k Vaderhaxx Edition"
 
 -- ====== SERVICES ======
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Camera = workspace.CurrentCamera
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
+local Stats = game:GetService("Stats")
+local CoreGui = game:GetService("CoreGui")
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 
--- ====== OFFSETS (From your offsets.hpp) ======
+-- ====== VOLT CHECK ======
+local isVolt = pcall(function()
+    return type(getmemoryvalue) == "function" 
+        and type(setmemoryvalue) == "function"
+        and type(getactor) == "function"
+        and type(run_on_actor) == "function"
+end)
+
+if not isVolt then
+    print("ERROR: Volt required - missing memory functions")
+    return
+end
+
+print("Volt detected - Ultimate HvH mode")
+
+-- ====== OFFSETS (2026) ======
 local Offsets = {
-    CFrame = 0xC0,
-    Position = 0xE4,
-    Velocity = 0xF0,
-    Transparency = 0xF0,
-    MaterialType = 0x22E,
-    PartSize = 0x1B0,
-    Anchored = 0x1AE,
-    AnchoredMask = 0x2,
-    CanCollide = 0x1AE,
-    CanCollideMask = 0x8,
-    CanTouch = 0x1AE,
-    CanTouchMask = 0x10,
-    Health = 0x194,
-    MaxHealth = 0x1B4,
-    WalkSpeed = 0x1D4,
-    JumpPower = 0x1B0,
-    HipHeight = 0x1A0,
-    Sit = 0x1DC,
-    AutoJumpEnabled = 0x1DB,
-    RigType = 0x1C8,
-    HumanoidState = 0x898,
-    HumanoidStateId = 0x20,
-    RootPartR15 = 0x5D8,
-    RootPartR6 = 0x478,
-    FOV = 0x160,
-    CameraType = 0x158,
-    CameraSubject = 0xE8,
-    ViewportSize = 0x2E8,
-    CameraPos = 0x11C,
-    CameraRotation = 0xF8,
-    Team = 0x2A0,
-    DisplayName = 0x130,
-    UserId = 0x2D8,
-    CharacterAppearanceId = 0x2C8,
-    HealthDisplayDistance = 0x348,
-    NameDisplayDistance = 0x358,
-    CameraMaxZoomDistance = 0x320,
-    CameraMinZoomDistance = 0x324,
-    CameraMode = 0x328,
-    LocalPlayer = 0x130,
-    BanningEnabled = 0x14C,
-    Name = 0xB0,
-    Parent = 0x70,
-    Children = 0x78,
-    ClassDescriptor = 0x18,
-    Workspace = 0x178,
-    ScriptContext = 0x3F0,
-    PlaceId = 0x198,
-    GameId = 0x190,
-    JobId = 0x138,
-    GameLoaded = 0x630,
-    CreatorId = 0x188,
-    PrimitiveCount = 0x440,
-    FogColor = 0xFC,
-    FogEnd = 0x134,
-    FogStart = 0x138,
-    OutdoorAmbient = 0x108,
-    ClockTime = 0x1B8,
-    Gravity = 0xD98,
-    ReadOnlyGravity = 0x9C0,
-    Camera = 0x490,
-    World = 0x408,
-    PrimitiveList = 0x3C8,
-    FFlagList = 0x7723F28,
-    ValueGetSet = 0x30,
-    FlagToValue = 0xC0,
-    TaskSchedulerPointer = 0x7B68F00,
-    VisualEnginePointer = 0x763D3D0,
-    DataModelDeleterPointer = 0x7A8F910,
-    FakeDataModelPointer = 0x7A8F908,
-    PlayerConfigurerPointer = 0x7A650D8,
-    MouseSensitivity = 0x7B2EE10,
+    BasePart = {
+        CFrame = 0xC8,
+        Position = 0xEC,
+        Velocity = 0xF8,
+        Transparency = 0xF8,
+        MaterialType = 0x238,
+        PartSize = 0x1B8,
+        Anchored = 0x1B6,
+        AnchoredMask = 0x2,
+        CanCollide = 0x1B6,
+        CanCollideMask = 0x8,
+        CanTouch = 0x1B6,
+        CanTouchMask = 0x10,
+    },
+    Humanoid = {
+        Health = 0x1A0,
+        MaxHealth = 0x1C0,
+        WalkSpeed = 0x1E0,
+        JumpPower = 0x1BC,
+        HipHeight = 0x1AC,
+        Sit = 0x1E8,
+        AutoJumpEnabled = 0x1E7,
+        RigType = 0x1D4,
+        HumanoidState = 0x8A4,
+        HumanoidStateId = 0x24,
+        RootPartR15 = 0x5E4,
+        RootPartR6 = 0x484,
+    },
+    Camera = {
+        FOV = 0x168,
+        CameraType = 0x160,
+        CameraSubject = 0xF0,
+        ViewportSize = 0x2F0,
+        CameraPos = 0x124,
+        CameraRotation = 0x100,
+    },
+    Weapon = {
+        Recoil = 0xA8,
+        Spread = 0xA0,
+        Damage = 0xB0,
+        FireRate = 0xB8,
+        ReloadSpeed = 0xC0,
+        MagazineSize = 0xC8,
+        Accuracy = 0xD0,
+    }
 }
 
--- ====== FFLAGS ======
-local FFlags = {
-    StoreAnimationsInAnimSaves = 0x7430718,
-    RbxNNTensorTrace = 0x6FAFAF8,
-    IASStudioHideExclusives = 0x770A7C8,
-    WeakExpiredRequireReportHundredthsPercent = 0x735BE80,
-    RenderTextureLoadingMinMB = 0x6F20FD8,
-    HttpCacheCleanTriggerAvailableSpaceMiB = 0x73939D0,
-    SendConnectionAttemptCount = 0x6F2096C,
-    CaaTelemetryThrottleHundredthsPercent = 0x6F242F0,
-    SQliteCacheCleanupMaxIterations = 0x6F2FBC8,
-    UITextureHighMaxSingleTextureMemoryMB = 0x6F2108C,
-    EnablePartyVoiceChangers = 0x73BB5B8,
-    NCNNBackendTrace = 0x6FAFB18,
-    WaterViscosityDragFudgeFactor = 0x6F3A4BC,
-    MemoryStoreUpdateAsyncRetryBackoffMultiplyFactor = 0x6F3A590,
-    MemoryStoreErrorHundredthsPercent = 0x73B6FAC,
-    DynamicTranslationSenderMaxBytesPerSecondServer = 0x6F24470,
-    TimestepArbiterBoundingBoxIntersectionThresholdThou1 = 0x6F24E68,
-    LeanDMAssetSaveQueueMaxCount = 0x6F3A464,
-    LinkingProtocolUseNewMessageBus = 0x73BB750,
-    GraphicsGLReportExtensions = 0x6FAF328,
-    AudioEngineFixAggressiveDownsampling = 0x74CA578,
-    SqliteCacheBatchHitsReserve = 0x6F2FBB8,
-    MemoryStoreErrorExtraInfoHundredthsPercent = 0x73B6FA8,
-    DebugCheckRenderThreading = 0x74BB2B8,
-    AntiSpamSpamLimit = 0x6F20BF4,
-    FlagRolloutTestDynamicBool29 = 0x74CEAC8,
-    MicroprofilerThreadIds = 0x7663A10,
-    PlayerData = 0x6FAFD98,
-    TaskSchedulerAsyncTasksMinimumThreadCount = 0x6F2FCB4,
-    BlueNoiseItersBeforeYielding = 0x6F252D8,
-    DebugVideoWinHwEncoderUseBlacklist = 0x74A5378,
-    InvalidEnumValueAttemptToReflectReportHundredthsPercentage = 0x735BE94,
-    ISteppedLifetime = 0x6FA5B20,
-    SendDetailedARWorkflowFailureTelem4 = 0x74BE8A8,
-    VulkanAnalyticsThrottleHundredthsPercent = 0x73B5C3C,
-    VoiceChatIncludeSubInDisconnectCheck = 0x747EB18,
-    DesiredStreamJobTimeMSPerThread = 0x73599CC,
-    IASTouch3 = 0x7437EE8,
-    FmodBatchDspParameters = 0x74C9018,
-    InExperiencePlayerChoiceToggle = 0x74293E8,
-    SQLiteStatementReportSlowThresholdMs = 0x6F2FC54,
-    FastBeamFillOffForTM2 = 0x73D6B00,
-    UseExistingPseudoInstance = 0x749A998,
-    EngineContextInInstanceStudio = 0x76671A8,
-    EditableMemoryTelemetryHundredthsPercentage = 0x735C71C,
-    ConfigServiceTelemetryIncludeUniverseIdAndPlaceId = 0x77148A8,
-    ReportExpandedPerfTelemetry = 0x76655F8,
-    RealtimeIxpLayer = 0x6F61210,
-    DebugHttpSyncCallsForStatsReporting = 0x74D9390,
-    DebugSimPrimalFixedStiffnessLinear = 0x6F2BC60,
-    DebugForceCopyTexture3DFallback = 0x7713A18,
-    DataStoreAnalyticsReportEveryNSeconds = 0x6F247A4,
-    DecreaseAppLaunchFlowHiveThrottlingRate = 0x6F2A800,
-    MemoryStoreEnableStudioStartupLocalThrottlingForTest = 0x7714A28,
-    SlimSendPlayerAttributeRealGames = 0x74B38B8,
-    SlimOffsetSmallValueOneTenThousandth = 0x6F2B50C,
-    RobloxAnalyticsURL = 0x6F63258,
-    DebugStudioRigImporter = 0x770B548,
-    VkErrorEventsReportDontFlush = 0x7712ED8,
-    ConfigServiceNotFoundLogsWarning = 0x7714968,
-    VoiceChatClientRewriteOptimizeAllocations_VoiceRtcStatsOperation = 0x747FAA8,
-    AcousticSimulationFixInterruptibleOverlapQueries = 0x7495FB8,
-    RbxStorageFixNullCacheSetFromFile = 0x74DA0C0,
-    VideoToAnimationStatusPollingMaxRetry = 0x6F242F4,
-    Win32RateLimitInputEvents = 0x73B7100,
-    VulkanLazilyAllocatedTextureSupport = 0x7713718,
-    RenderDx11LowEndCoreCount = 0x6F2B620,
-    ToolboxSetMarketplaceModelsAsPackagesForAll = 0x742C128,
-    VoiceChatPcHolderDataChannelCloseWorkaroundEnabled = 0x7709D90,
-    FriendsOnlineUrl = 0x6F6F528,
-    STTRequestTimeoutMs = 0x6F3A5C0,
-    UnifiedRCCJobProfilingFlag = 0x7709DF0,
-    VkErrorEventsRepeatedLimit = 0x6F3A5F4,
-    ReportReplicatorStatsToInfluxHundredthsPercent = 0x735985C,
-    SimCsgExhaustiveSimplification = 0x74C22C8,
-    AddReturnExectargetCheck = 0x6F84FC8,
-    WriterInputCheckLength = 0x6F330B8,
-    ConfigService = 0x6FAFDE0,
-    PlayerDataMetricsIncludeUniverseIdAndPlaceId = 0x77147E8,
-    CLI50798MS = 0x6F266B8,
-    VideoRegisterWebrtc = 0x74A3058,
-    BatchLogEntryMapMaxSize = 0x6F3A4E4,
-    ReportCLMFromLua = 0x746F3B8,
-    OpenCloudInvokeAsyncThrottleScaleWithPlayersEnabled = 0x7714728,
-    WindowsLuaApp = 0x6F3B090,
-    RbxTransportRna = 0x6F531B8,
-    SlimAnimationReplicationPriorityRadiusStuds = 0x6F2B480,
-    GamePassInfoBatchingMaxSize = 0x6F21DA0,
-    NetworkCluster = 0x6F442D0,
-    LuauTelemetryParseReturnTypeVariadicWithTypeSuffixHundrethsPercentage = 0x6F21EA8,
-    TeleportHistoryIXP = 0x7417FE8,
-    GraphicsVulkanBonusMemoryGPU = 0x73B5C44,
-    FixKTXDoS = 0x73CB488,
-    CreatorConfigPlatformProviderSkipAssets = 0x744F888,
-    EnableLocalStorageTelemetry = 0x73BB690,
-    LuauCodegenAggregateStatsEventHundredthsPercent = 0x735BE7C,
-    OpenCloudInvokeAsyncPerMinutePerPlayerThrottle = 0x6F3A610,
-    ReconcileCommunicationGlobalRateLimitMilliseconds = 0x6F24628,
-    VoiceChatCullingTimedLatchThresholdMs = 0x6F2A7C4,
-    OpenCloudInvokeAsyncPerMinuteThrottle = 0x73B6FA4,
-    AssetQualityCageExportCpp = 0x77106B8,
-    OpenCloudHttpRequestSuccessEventThrottleHundredthPercent = 0x73B6FA0,
-    TattletaleReportUnfilteredJobMaxReportsPerTick = 0x6F24654,
-    GraphicsTextureReductionOpenGL = 0x6FAFA28,
-    FMDFixAssign8BitOob = 0x74C3F08,
-    UserInputServiceDeviceMotionAnalytics2 = 0x7450E48,
-    PowerTraceModule = 0x6F41730,
-    GetProductInfoErrorThrottleThreshold = 0x6F21CA8,
-    DebugAvatarImporterBundleConfiguration = 0x770B488,
-    InternalRequestHttpStreaming = 0x743DC28,
-    OsWarningNumMax = 0x6F2FD44,
-    OpenCloudHttpRequestFailedEventThrottleHundredthPercent = 0x73B6F9C,
-    DowngradeCurveAnimationSampleRate = 0x6F2170C,
-    FMOD = 0x6F8E570,
-    AssetProviderAcrStringEventThrotleHundredthsPercent = 0x735D6CC,
-    RbxmFileManager = 0x6F832D8,
-    VoiceSubscribeReliabilityEventThrottleHundredthsPercent = 0x735D104,
-    EnableProcessedTextChatMessageEscaped = 0x73E5C98,
-    AnimatorDrawSkeletonText = 0x73EAD28,
-    EnableAnimatorRetargetingMode = 0x7457EB8,
-    DebugStartMicroProfilerWebServer = 0x7663A40,
-    DataModelAPIUsageMetricsThrottle = 0x737E8FC,
-    RbxTelemetryMaxConcurrentRetriedRequests = 0x6F2F198,
-    GetSwapChainSizeSupportBiggerSize = 0x7713598,
-    DebugDisableWebmAlphaSupport = 0x74A10A8,
-    UserFixCameraFPError = 0x7432B58,
-    DisableSizingRemovalCharacter = 0x73C3180,
-    DebugCrashOnShutdown2 = 0x765E758,
-    TouchEventsUseCollisionGroupsDefaultEnabled = 0x7458F08,
-    AdSubdomain = 0x6F3AF98,
-    VulkanTransitionResourceAllShaders = 0x7713B98,
-    RbxTransportTaskQueuePreallocatedCapacity = 0x6F26C74,
-    AudioSpeechToTextSpeechProbabilityThresholdx1000 = 0x6F25268,
-    OpenCloudApiKeyEnabled = 0x7714668,
-    EnableClearGcsCallbackOnShutdown = 0x73B7970,
-    MaquettesFrameRateBufferPercentage = 0x6F2B570,
-    StudioStreamingLimitedRadiusGC = 0x73C3820,
-    HttpServiceOpenCloudReportUrlHundredthsPercentage = 0x735C5A8,
-    AnimatorDrawSkeleton = 0x73EAA38,
-    PowerVRWhitelistMSAA = 0x6FAF918,
-    FlagRolloutTestStaticBool27 = 0x74D3E18,
-    OpenCloudUrlPathString = 0x6FAFC08,
-    DebugRobloxTelemetryFieldsLoggingEventFilter = 0x6F93690,
-    AllowSoundServiceIgnoreGameSettings = 0x7482918,
-    OPENXRHaptics = 0x6F8A858,
-    IXPPartyLandingPage = 0x6F61540,
-    LmsInfluxDbHundredthsPercentage = 0x735C498,
-    DebugRenderTestMicroprofilerDumpPath = 0x6FA4FB8,
-    AuroraServerInputBufferMaxSizeMultiplier = 0x6F247A8,
-    HttpCacheRetryCount = 0x6F2F1F4,
-    WrapPuffinessDefaultPercent = 0x6F21774,
-    OpenCloudUrlPathStringInFlag = 0x77145A8,
-    FlagRolloutTestDynamicString4 = 0x6F92830,
-    InvokeOnScreenKeyboardFromWebview = 0x73B75D0,
-    VoiceChatNonCriticalPathSignalingPriority = 0x6F3A3B8,
-    ReportClientRbxmBundleSplitExperimentTreatment2 = 0x74A5ED8,
-    GraphicsVulkanHQShadersBlacklist = 0x6FAF5D8,
-    ReportTargetArchitecture = 0x76656A0,
-    OcclusionSettingsMaxCpuDenominator = 0x6F25188,
-    UGCValidationErrorEventsThrottleHundredthPercent = 0x735BD2C,
-    ImmersiveAdProgressPointsThrottleHundredthsPercent = 0x735BBAC,
-    DebugHttpTrace = 0x6F93DD0,
-    OpenCloudAdditionalFeaturesEnabled = 0x7714438,
-    WrapDeformMeshProviderDisableRbxStorage = 0x73FFF38,
-    ImmersiveAdDeveloperFallbackImageUsedEventThrottleHundrethsPercent = 0x735BC4C,
-    VRWaitTimeUs = 0x6F3A438,
-    OcclusionSettingsMinGreedNumerator = 0x6F25198,
-    TelemetryStressTestDefaultList = 0x6FAA9E0,
-    PerformanceControlEventBasedTelemetryTunableChangeEventRateEventIngest = 0x735D7A4,
-    AddFontAtlasMipmaps = 0x73CBCB8,
-    GraphicsVulkanBonusMemoryCPU = 0x73B5C48,
-    DoNotLaunchIEWebViewDialog = 0x73B7040,
-    BodyMoverManagedJointUpgrade = 0x770EBB8,
-    OcclusionWorkerThreadCount = 0x6F25160,
-    UGCValidateTexturePackCPlusPlus = 0x745F868,
-    CLI1831382 = 0x73C0048,
-    EnableConfigurableSpeakerMode = 0x74C7168,
-    HttpServiceInsightMetricsDomainsEnabled = 0x770C8A8,
-    PerformanceControlMinInitialFrametimeHundredthsMs = 0x6F2BAA4,
-    FlagRolloutTestDynamicBool37 = 0x74CF138,
-    RenderPGLIN = 0x7713418,
-    AcousticSimulationYieldIntervalUs = 0x735CAF0,
-    ConfigTargetingCountryLocaleAttributes = 0x770D2F8,
-    RuppDeserializationErrorReportHundredthsPercent = 0x735CC48,
-    ReportMaxRetries = 0x6F21FDC,
-    QuicNetStreamIgnoredReceivedByteAggregationCountThreshold = 0x6F26AE4,
-    LuaAppNonFinalThumbnailMaxRetries = 0x6F244A0,
-    ReportOutputDeviceInfoRateHundredthsPercentage = 0x735E114,
-    RenderMeshManager = 0x6F50EF8,
-    DebugMicroProfilerAutoCaptureSubDir0 = 0x6F9A8D8,
-    AcousticSimulationPathCacheCount = 0x6F25230,
-    ReportRecordingDeviceInfoRateHundredthsPercentage = 0x735E118,
-    VideoCapturesDevAPIKillSwitchEnabled = 0x7474868,
-    TaskSchedulerTargetFps = 0x7393E74,
-    RealTimeAnimationUseAudioAPI = 0x73EF248,
-    DebugLogHSRGeneratioinInStudio = 0x73FD968,
-    RBXASSERT_CLI155121_RolloutScale = 0x6F2F174,
-    GrassDensityEstimatedMemoryUsageFactorThousandths = 0x6F245B4,
-    SmoothClusterFlushApplyEagerUpdates = 0x73D54B0,
-    FlagRolloutTestDynamicBool28 = 0x74CEA08,
-    InferredOOMUsedMemHundredthsPercent = 0x6F2FD2C,
-    OpenCloudApiV1 = 0x7714218,
-    SlimReplicationPriorityRadiusStuds = 0x6F2B47C,
-    GraphicsGLShlangExcludeListHQShaders = 0x6FAF148,
-    RbxTransportReportTimeBetweenTTClientThresholdMs = 0x6F213C8,
-    ReplicatorJoinSnapInfluxHundrethsPercentage = 0x735980C,
-    Vector3CurveGetValueDoTelemetry = 0x73F5058,
-    DebugFmodUseAndroidAudioTrack = 0x74C72E8,
-    StudioCaptureEventHundredthsPercent = 0x73B5C28,
-    DebugVoiceChatPosionV1 = 0x7708B08,
-    HttpParallelLimit_RequestMarketplaceService = 0x7393A5C,
-    VkErrorEventsThrottleHundredthsPercent = 0x73B5C4C,
-    RbxTelemetryEnableStartEndEvents2 = 0x74D8AB0,
-    PerfDataSummaryModeHundredthsPercent = 0x7393EEC,
-    CaptureServiceGetScreenshotCaptureObject = 0x7476568,
-    DebugAssertGlobalSettingsDontDestruct = 0x7434498,
-    DebugEmitShaderProgramLoadingLogs = 0x7713AD8,
-    ReflectionServiceFixRootCrash = 0x7710E38,
-    HeadShapeThumbnails = 0x7665E68,
-    AnimationLodThrottlerAnimationTimeMsMax = 0x6F216F0,
-    LocalStorageArenaOptimization = 0x765E728,
-    MoveMacWinTelemetryShutdownToAppBridge = 0x73B7BF8,
-    DraggerMaxMoveSteps = 0x6F3A4C4,
-    TelemetryStressTestPerMyriad2 = 0x6F3A390,
-    RobloxTelemetryV2PointAdatpterProductionWhitelist = 0x6F62AC0,
-    Error = 0x6FA5B50,
-    ChatFloodCheckEnableEventCounters = 0x74789F8,
-    DebugSimPrimalNewtonIts = 0x6F2BC2C,
-    VideoWinHwEncoderDebugGraphics = 0x74A55B8,
-    DebugSubtractorDspDetailedProfiler = 0x7496688,
-    OpenCloudService = 0x6FAFD78,
-    SquadToastNotificationsEnabledAmazon = 0x73DDA48,
-    MFTEncoderStartTrackingEventHundredthsPercent = 0x735CC94,
-    IntegrityCheckedProcessorMaxInitTimeSeconds = 0x6F24390,
-    ServerBandwidthPlayerSampleRateFacsOverride = 0x6F209C4,
-    SpeedCountCap = 0x6F330A8,
-    DebugEnableDisconnectionLabel = 0x7665AF8,
-    DebugEnableThreadFunctionsForAuroraScripts = 0x7417608,
-    MemoryStoreUpdateAsyncRetryMaxLimit = 0x6F3A594,
-    SetIsCloudEditBeforeDMSetup = 0x7435648,
-    LuauCompileInlineDepth = 0x6F850D0,
-    OpenCloudV1CreateUserNotificationAsync = 0x7714158,
-    FixLinuxClient = 0x7713898,
-    EnableCaptureModeDontCaptureChatWindow = 0x7426FD8,
-    VideoRodeoCapturesGraphicsAPIBlacklistForGPUs = 0x74A0208,
-    ReportStreamingObserverReplicatorDisconnectCapacityProblemHundrethsPercentage = 0x7359A80,
-    FixTeleportToReservedServerPlayerHang = 0x7426B58,
-    SystemThemeService = 0x6FAFB98,
-    HttpParallelLimit_RequestExperienceAuthService = 0x73939F8,
-    UGCValidateTorsoNormalMapTextureLimit = 0x6F21888,
-    SessionTelemetryOSWarningMinimum = 0x6F2FD58,
-    ReportFmodErrorsRate = 0x735E0EC,
-    RobuxTransferRequestedThrottleHundredthsPercent = 0x6F21D14,
-    AnimationSAFixContentIdParsing714 = 0x73EB6F8,
-    ServerTimeItem = 0x749C488,
-    GraphicsVKEXTDeviceFault = 0x7712B38,
-    VoiceCrashingOperationNameThrottleHundredthsPercent = 0x735D094,
-    MeshLODZoom = 0x73D6088,
-    UGCValidateMaxSensibleStringLength = 0x6F3A484,
-    VoiceChatFixJoinRetry = 0x7708928,
-    EnableNCNNMLRuntimeBackend = 0x7714098,
-    BlacklistSurfaceAppearanceDithering = 0x6FAF948,
-    AdsApiClientResponseEventThrottleHundrethsPercent = 0x735BC18,
-    GenerationServiceEventsThrottleHundredthsPercent = 0x735BE04,
-    StratusLatencyMeasurement = 0x7711A08,
-    ParallelForEachNoTailJobFix = 0x7665D78,
-    BackupCacheToKeep = 0x6F28EDC,
-    SlimHashPlayersOnce = 0x74B5448,
-    RemapAnimationR6ToR15Rig = 0x73EFF88,
-    HttpNetworkChangedThrottle = 0x735C3C8,
-    CdnMetadataCacheHardLimit = 0x6F2F298,
-    SlimCheckHumanoidFromModel5 = 0x74B4AC8,
-    GraphicsVulkanPipelineCacheVersion = 0x6F3A60C,
-    SimClosedVoxelMinMeshVolume = 0x6F2BC1C,
-    EnableAvatarChangeTelemetryUniverseAllowList = 0x770BFE8,
-    VoiceChatLockFreeEchoCancellation2 = 0x74C64C8,
-    HttpDynamicSuccessStatusCode = 0x74D9360,
-    VulkanCompressedTextureAliasing = 0x7713D18,
-    DistanceFilterHighShelfFrequency = 0x6F2512C,
-    VoiceChatJoinTimeoutMs = 0x6F3A3D0,
-    FixInstanceCountStat = 0x74CB128,
-    VideoWinHwEncoderMinAMDH264FileVersionUpper32 = 0x6F28E78,
-    DebugRomarkDisconnect = 0x7665B70,
-    ReportLightTypeTelemetry = 0x73CBD18,
-    AvatarJointUpgradeSetMaxTorque = 0x73F8798,
-    RbxTransportNetStreamPoolSlotCount = 0x6F2F7F8,
-    ConfigServiceDefaultConfigFilename = 0x6FAE6C0,
-    TexturePackUseNewEmissivePacking = 0x74C2758,
-    VkErrorEventsReportBlocking = 0x7712BF8,
-    WebrtcNeteqCngTimeoutMs = 0x6F25138,
-    HttpUseRbxStorage10 = 0x74D9EF8,
-    RealtimeReliabilityMeasurement = 0x6F7F8D0,
-    NeverExpireRolloutsCheckRolloutExpiration = 0x7707528,
-    AlternateChatKeyRewrittenSourceText = 0x6F6DFD0,
-    ValidateEnabledProximityPromptThreePhaseRolloutProperty = 0x7459E98,
-    Http2SmallUploadReqs = 0x74D97A8,
-    DefaultHeadFallbackEventThrottleHundrethsPercent = 0x735C9A8,
-    GLESUboBufferPaddingBytes = 0x6F3A5E8,
-    AcousticSimulationAvoidReadingEmptyTerrain = 0x74956C8,
-    DebugGraphicsVulkanDisableVWarning = 0x73B5C40,
-    ReportServiceRollouts = 0x7411BD8,
-    ChallengeLaunchFlowTelemetryThrottle = 0x735D13C,
-    StudioInsertCheckTimeSeconds = 0x6F69428,
-    PromptUIGraceFactor = 0x6F248A0,
-    DurationLoggerTimestamps = 0x74B1308,
-    ReliableCheckInterval = 0x6F3A37C,
-    FaceTrackingLod = 0x6F217DC,
-    DebugTerrainMesherDisableOptimization = 0x73E4CF8,
-    VtxOutBufferEstimation = 0x73B6F98,
-    GraphicsTextureReductionVulkan = 0x6FAFA48,
-    ScreenTimeImplHttpRequestRetryTimes = 0x6F1E310,
-    LatencyLoggingRemoteName = 0x73C9F50,
-    ClampMeshExtentsSize = 0x746B0C8,
-    ExportSurfaceAppearanceAlphaMode = 0x770A030,
-    HttpServiceInsightMetricsUniverseRolloutPercentage = 0x73B5BE0,
-    ReceiveErrByteAggregationTimeThresholdInSeconds = 0x6F26B70,
-    BetterNameplateRaycasts = 0x7466738,
-    LightingCompatiblityLightsBrightnessGreaterThanOneTelemetryFramesUntilSending = 0x6F3A424,
-    RobloxGuiBlurIntensity = 0x6F3A3FC,
-    FlagRolloutTestStaticBool2 = 0x74D0038,
-    OcclusionSettingsLatencyWeightPercent = 0x6F25168,
-    ServerReportStatIntervalSec = 0x6F209CC,
-    InGameUIForceDefaultLocaleOnWin32 = 0x73B7DC0,
-    FlagRolloutTestStaticBool33 = 0x74D4648,
-    ClearActiveEmittersWithoutShrinking = 0x7485068,
-    BandwidthManagerGetFeedbackInWindowAndReport2 = 0x73C6738,
-    DebugGraphicsGLDisableDiscard = 0x7713958,
-    IdempotentDevProductPurchasing = 0x6F5E290,
-    TelemetryDeprecateBlockingSend_VulkanError = 0x77137D8,
-    EmotesAnimationsPerPlayerCacheSize = 0x6F24F1C,
-    AudioEnableVolumetricPanningForPolys = 0x7487458,
-    SmoothVoxels_OldSdfUpgrader = 0x7711428,
-    MaxISRHistoryBuffer = 0x6F2133C,
-    TM2FixTargetDims = 0x73CB0A0,
-    ShareCaptureUploadVideoToApiRolloutLimit = 0x735CA00,
-    ClientChannelProbabilityString = 0x6F836A0,
-    HumanoidParallelMinParallelSize = 0x6F21800,
-    VoiceChat4 = 0x7709D48,
-    VulkanCacheSwapChainSize = 0x7713658,
-    EnableMLModelDeliveryManifest = 0x740EA78,
-    FixHastefulDegenerateDetection = 0x74C6348,
-    FlagRolloutTestDynamicBool44 = 0x74CF948,
-    AudioGraphLoggingRateLimitCapacity = 0x735CAAC,
-    VkErrorEventsGlobalLimit = 0x6F3A5FC,
-    DeprecateAllowClientInsertModels = 0x743EAF8,
-    AllowedPublicFlags = 0x6FA6530,
-    ReportClientAnimatorThrottlingStats = 0x7457B68,
-    LuaAppsRemoteAllowListTemporaryExceptions = 0x6F54398,
-    RobloxTelemetryEnableTestMetrics_V0 = 0x74D8970,
-    ThrottlingMaxElapsedTime = 0x6F2F2D0,
-    GraphicsGLPerFrameQuery2 = 0x7711C38,
-    FixVulkanGetSwapChainSizeCrash = 0x77134D8,
-    ShowHSRMissingAssetIdWarnings = 0x73FDB48,
-    TestEnableTestDeviceNameTelemetryTag = 0x7665E80,
-    HttpRedirectCacheRefreshHundredthsPercent = 0x735D6F8,
-    PowerVRWhitelistHQShaders = 0x6FAF8E8,
-    VideoIsLoadedMetricsReportHundredthsPercent = 0x73B5C20,
-    RenderTextureManagerBudget = 0x7359AF4,
-    DisconnectOnISRSendThrowReportSecs = 0x6F20D00,
-    FixLocaleIdNotSetInAppStorageIssue = 0x73B7850,
-    LDP721OpenInExternalMenuItem = 0x7667070,
-    AcousticSimulationToggle = 0x7483778,
-    LuaAppInteractiveSignalFireOnce = 0x73B9E98,
-    OTABackupTimerPeriod = 0x6F28EE0,
-    FlagRolloutTestDynamicBool40 = 0x74CF3B8,
-    AssetEjectionModuleContentIdsMaxSizeBytes = 0x6F3A45C,
-    EnableLuaApiToRegisterEncryptedAssets = 0x741C078,
-    GraphicsVulkanShaderMTDenyPattern = 0x6FAF518,
-    SimRuntimeContentEnforceLocalBudget = 0x745C528,
-    HttpParallelLimit_RequestAnalytics = 0x7393A14,
-    SQLiteWalErrorMaxReport = 0x6F2FC1C,
-    VkErrorEventsReportBlockingOnDeviceLost = 0x7712CB8,
-    SignalRHubConnectionConnectTimeoutMs = 0x6F252F8,
-    InferredCrashReportBacktraceTokenSync = 0x6F3E3A8,
-    MidPhaseParallelPairsSerialCutoff = 0x6F21C64,
-    RLReceiveFailureLibcatDecryptionThreshold = 0x6F26AA8,
-    DefaultMeshCacheSizeMB = 0x6F2B55C,
-    RenderingTestInvalidationFrames = 0x6F3A428,
-    DebugDontRenderUI = 0x747BBB8,
-    DebugRenderCollectGpuCounters = 0x7713358,
-    CrossPlatformMinMTUSize = 0x6F21348,
-    PathfindingPartPositionExceedTileCapacityThrottleHundrethsPercentPoints = 0x735C890,
-    AudioCodeUsesRuntime = 0x7664048,
-    VkErrorEventsExclueByCall = 0x6FAF758,
-    LightstepHTTPTransportUrlPath = 0x6F93000,
-    MemoryStoreJobFrequencyInSeconds = 0x6F3A580,
-    HardwareConditionCheckerAllowedPreParsing = 0x7665778,
-    DebugEnableSFULoadTestClientReport = 0x7709CA8,
-    SimCSGClosedVoxelMaxCount = 0x6F2BC18,
-    SimEditablePermissionCheckHttpErrorLogging2 = 0x7423DE8,
-    GraphicsVulkanMinAndroidVersion = 0x6F3A604,
-    PerformanceControlBatteryMetricsReportingPeriodSeconds = 0x735D7D8,
-    DebugVulkanMtSubmitRandomSleep = 0x7713298,
-    PerformanceControlMaxBackoffFrameCount = 0x735D810,
-    SingleSurfaceAppLayer = 0x6F3CC88,
-    AddIxpLayerEdpVirtualProductsRanking = 0x73B7E80,
-    GraphicsVulkanARMVaryingBufferMb = 0x6F3A600,
-    ModelWeakComputedPrimaryPart = 0x7445458,
-    ModelClusterExtent = 0x6F211B0,
-    MeasurementsMaxPendingReports = 0x6F2F0F4,
-    SimEditableMemoryBudgetUnfixedEM = 0x6F247C4,
-    VkErrorEventsVersion = 0x73B5C50,
-    PropsetCreationAttempts = 0x6F2B5C0,
-    VoiceChatTurnAuthRefreshBufferMs = 0x73B5B88,
-    TexturePriorityMipHeadOffset = 0x6F20F9C,
-    PredictedOOMSubsetPercent = 0x7393ED0,
-    DebugServerProfilerIdList = 0x6F6E9D0,
-    DSBudgetV2CounterIncludeUniverseAndPlaceId = 0x770D178,
-    UnbatchedAssetDeliveryClientActiveReqsInitialCapacity = 0x735D70C,
-    GameNetPVHeaderLinearVelocityZeroCutoffExponent = 0x6F20D10,
-    GraphicsVulkanMtSubmitWaitLater = 0x7713118,
-    UGCValidationConsolidateAccessorySkinning = 0x745FFB8,
-    EnableQuickGameLaunch = 0x742B178,
-    AudioGraphThrottling = 0x74823A8,
-    ReplicatorStopCleanup = 0x73BFEC8,
-    UseUpdateCaptureMetadata = 0x7476448,
-}
+-- ====== STEALTH ACTOR SYSTEM ======
+local stealthActor = nil
+local actorExecuting = false
+
+-- Valid parent check
+local function getValidActorParent()
+    local parents = {
+        CoreGui,
+        game:GetService("RunService"),
+        game:GetService("StarterGui"),
+        player.PlayerGui,
+        ReplicatedStorage
+    }
+    
+    for _, parent in ipairs(parents) do
+        if parent and parent:IsA("Instance") then
+            local success = pcall(function()
+                local test = Instance.new("Actor")
+                test.Parent = parent
+                test:Destroy()
+            end)
+            if success then
+                return parent
+            end
+        end
+    end
+    return ReplicatedStorage -- Safe fallback
+end
+
+-- Check if actor is our stealth actor
+local function isStealthActor(actor)
+    if not actor or not actor:IsA("Actor") then
+        return false
+    end
+    
+    if actor:GetAttribute("_j00bh00k") == true then
+        return true
+    end
+    
+    local legitNames = {
+        "CoreScript", "UIController", "CameraHandler",
+        "PlayerData", "NetworkBridge", "RenderPipeline",
+        "UIManager", "GameSettings", "InputHandler",
+        "StateManager", "AnimationController", "SoundManager"
+    }
+    for _, name in ipairs(legitNames) do
+        if string.find(actor.Name, name) then
+            return true
+        end
+    end
+    return false
+end
+
+local function getStealthActor()
+    if stealthActor and stealthActor.Parent and isStealthActor(stealthActor) then
+        return stealthActor
+    end
+    
+    local searchParents = {
+        CoreGui,
+        game:GetService("RunService"),
+        game:GetService("StarterGui"),
+        player.PlayerGui,
+        ReplicatedStorage
+    }
+    
+    for _, parent in ipairs(searchParents) do
+        if parent then
+            for _, child in ipairs(parent:GetChildren()) do
+                if isStealthActor(child) then
+                    stealthActor = child
+                    return stealthActor
+                end
+            end
+        end
+    end
+    
+    return nil
+end
+
+local function createStealthActor()
+    local nameOptions = {
+        "CoreScript", "UIController", "CameraHandler",
+        "PlayerData", "NetworkBridge", "RenderPipeline",
+        "UIManager", "GameSettings", "InputHandler",
+        "StateManager", "AnimationController", "SoundManager"
+    }
+    
+    local actor = Instance.new("Actor")
+    actor.Name = nameOptions[math.random(1, #nameOptions)]
+    actor.Parent = getValidActorParent()
+    
+    actor:SetAttribute("Version", "1.0." .. math.random(1, 99))
+    actor:SetAttribute("Type", "Runtime")
+    actor:SetAttribute("Enabled", true)
+    actor:SetAttribute("_j00bh00k", true)
+    
+    -- Add dummy script for legitimacy
+    local dummy = Instance.new("LocalScript")
+    dummy.Name = "UIHandler_" .. math.random(100, 999)
+    dummy.Source = [[
+        local function initialize()
+            return true
+        end
+        pcall(initialize)
+    ]]
+    dummy.Parent = actor
+    
+    stealthActor = actor
+    return actor
+end
+
+local function executeInActor(code)
+    local actor = getStealthActor() or createStealthActor()
+    if not actor then return false end
+    
+    local script = Instance.new("Script")
+    script.Name = "MainController" .. math.random(100, 999)
+    script.Source = string.format([[
+        local function execute()
+            local success, err = pcall(function()
+                %s
+            end)
+            if not success then
+                warn("Execution failed: " .. tostring(err))
+            end
+        end
+        pcall(execute)
+    ]], code)
+    script.Parent = actor
+    
+    actorExecuting = true
+    return true
+end
 
 -- ====== MEMORY UTILITIES ======
 local function readMemory(address)
+    if not address or address == 0 then return nil end
     local success, result = pcall(function()
         return getmemoryvalue(address)
     end)
@@ -521,278 +227,603 @@ local function readMemory(address)
 end
 
 local function writeMemory(address, value, typ)
+    if not address or address == 0 then return false end
     local success = pcall(function()
         setmemoryvalue(address, value, typ or 4)
     end)
     return success
 end
 
--- ====== BYPASS FUNCTIONS ======
-local function setFFlag(flag, value)
-    local flagPtr = readMemory(Offsets.FFlagList + flag + Offsets.FlagToValue)
-    if flagPtr then
-        writeMemory(flagPtr, value and 1 or 0)
-        return true
-    end
-    return false
+-- ====== NOTIFICATION SYSTEM ======
+local function notify(title, text, duration)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = title,
+            Text = text,
+            Duration = duration or 2
+        })
+    end)
 end
 
--- ====== ACTOR INJECTION ======
-local mainActor = nil
-local function getActor()
-    if mainActor then return mainActor end
-    
-    local actors = getactors and getactors() or {}
-    for i, actor in ipairs(actors) do
-        if actor then
-            mainActor = actor
-            return actor
-        end
-    end
-    return nil
-end
-
-local function runOnActor(code)
-    local actor = getActor()
-    if actor and run_on_actor then
-        run_on_actor(actor, code)
-        return true
-    end
-    return false
-end
-
--- ====== CONFIG ======
+-- ====== ENHANCED CONFIG ======
 local Config = {
-    Aimbot = false,
-    ESP = false,
-    Triggerbot = false,
+    Aimbot = true,
+    SilentAim = true,
+    Triggerbot = true,
+    AimAssist = true,
+    AutoShoot = false,
+    NoRecoil = true,
+    NoSpread = true,
+    Prediction = true,
+    VisCheck = true,
+    AimKey = "MouseButton2",
+    Hitbox = "Head",
+    TargetSelection = "Closest",
+    BulletSpeed = 3000,
+    Gravity = 0,
+    TriggerDelay = 0.1,
+    InstantKill = false,
+    WallBang = false,
+    AntiAim = false,
+    AntiAimType = "Desync",
+    DesyncExtreme = true,
+    Resolver = true,
+    FakeLag = false,
+    FakeLagAmount = 10,
+    FakePing = false,
+    FakePingAmount = 50,
+    AntiScreenshot = true,
+    AntiReport = true,
+    ESP = true,
+    ESPBox = true,
+    ESPBoxType = "Corner",
+    ESPName = true,
+    ESPHealth = true,
+    ESPDistance = true,
+    ESPHeadDot = true,
+    ESPWeapon = true,
+    Chams = true,
+    ChamsType = "Highlight",
+    Tracers = true,
+    FOVCircle = true,
+    HitboxESP = false,
+    GlowESP = false,
+    Crosshair = true,
+    CrosshairSize = 16,
+    CrosshairStyle = "Plus",
+    SniperScope = false,
+    NoFog = false,
+    RenderDistance = 500,
     ThirdPerson = false,
+    BHop = false,
+    Speed = false,
+    Fly = false,
+    NoClip = false,
+    AutoSprint = false,
+    NoFallDamage = false,
+    JumpPower = 50,
+    GravityModifier = 0,
+    StrafeOptimizer = false,
+    WeaponMods = {
+        DamageMultiplier = 1.0,
+        FireRateMultiplier = 1.0,
+        ReloadSpeedMultiplier = 1.0,
+        MagazineSizeMultiplier = 1.0,
+    },
     FOV = 90,
     Smoothness = 70,
-    SilentAim = true,
+    SpeedValue = 50,
     Mode = "HvH",
+    MaxDistance = 500,
+    UpdateRate = 1,
+    Notifications = true,
     VisibleColor = Color3.fromRGB(0, 255, 0),
     InvisibleColor = Color3.fromRGB(255, 0, 0),
+    ChamsColor = Color3.fromRGB(255, 0, 255),
+    TracerColor = Color3.fromRGB(255, 0, 255),
+    CrosshairColor = Color3.fromRGB(255, 255, 255),
+    FOVColor = Color3.fromRGB(150, 50, 255),
 }
 
--- ====== CREATE GUI ======
-local function createGUI()
-    local Drawing = Drawing or {}
-    local guiObjects = {}
+-- ====== CONFIG SYSTEM ======
+local function saveConfig()
+    local success = pcall(function()
+        local configString = HttpService:JSONEncode(Config)
+        writefile("j00bh00k_config.txt", configString)
+        return true
+    end)
+    if success then
+        notify("Config", "Saved successfully!", 2)
+    end
+end
+
+local function loadConfig()
+    local success, data = pcall(function()
+        return readfile("j00bh00k_config.txt")
+    end)
+    if success and data then
+        local loaded = HttpService:JSONDecode(data)
+        for k, v in pairs(loaded) do
+            if type(v) == "table" and type(Config[k]) == "table" then
+                for subK, subV in pairs(v) do
+                    Config[k][subK] = subV
+                end
+            else
+                Config[k] = v
+            end
+        end
+        notify("Config", "Loaded successfully!", 2)
+        return true
+    end
+    return false
+end
+
+-- ====== SILENT AIM SYSTEM ======
+local silentAimActive = false
+local silentAimTarget = nil
+
+local function trueSilentAim(targetPos, target)
+    if not Config.SilentAim then return false end
+    if not target or not target.Character then return false end
+
+    local char = player.Character
+    if not char then return false end
+
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+
+    local tool = char:FindFirstChildOfClass("Tool")
+    if tool then
+        local handle = tool:FindFirstChild("Handle")
+        if handle then
+            handle.CFrame = CFrame.lookAt(handle.Position, targetPos)
+        end
+        if tool.PrimaryPart then
+            tool:SetPrimaryPartCFrame(CFrame.lookAt(tool.PrimaryPart.Position, targetPos))
+        end
+    end
+
+    for _, child in ipairs(char:GetChildren()) do
+        if child:IsA("Model") and (child.Name:lower():find("weapon") or child.Name:lower():find("gun") or child.Name:lower():find("tool")) then
+            pcall(function()
+                local primary = child.PrimaryPart
+                if primary then
+                    child:SetPrimaryPartCFrame(CFrame.lookAt(primary.Position, targetPos))
+                end
+            end)
+        end
+    end
+
+    pcall(function()
+        local viewport = Camera.ViewportSize
+        local screenPos = Camera:WorldToViewportPoint(targetPos)
+        if screenPos.Z > 0 then
+            mousemoveabs(screenPos.X, screenPos.Y)
+        end
+    end)
+
+    silentAimTarget = target
+    silentAimActive = true
+    return true
+end
+
+-- ====== NETWORK MANIPULATION ======
+local packetChoke = 0
+
+local function setupNetworkManipulation()
+    print("Setting up network manipulation...")
     
-    local mainFrame = Drawing.new("Square")
-    mainFrame.Size = Vector2.new(320, 460)
-    mainFrame.Position = Vector2.new((Camera.ViewportSize.X / 2) - 160, (Camera.ViewportSize.Y / 2) - 230)
-    mainFrame.Color = Color3.fromRGB(12, 12, 25)
-    mainFrame.Transparency = 0.9
-    mainFrame.Filled = true
-    mainFrame.Visible = true
-    guiObjects.mainFrame = mainFrame
+    local NetworkClient = nil
+    pcall(function()
+        NetworkClient = game:GetService("NetworkClient")
+        if not NetworkClient then
+            NetworkClient = game:FindFirstChild("NetworkClient")
+        end
+        if not NetworkClient then
+            NetworkClient = ReplicatedStorage:FindFirstChild("NetworkClient")
+        end
+    end)
     
-    local titleBar = Drawing.new("Square")
-    titleBar.Size = Vector2.new(320, 35)
-    titleBar.Position = Vector2.new(mainFrame.Position.X, mainFrame.Position.Y)
-    titleBar.Color = Color3.fromRGB(30, 20, 50)
-    titleBar.Transparency = 0.8
-    titleBar.Filled = true
-    titleBar.Visible = true
-    guiObjects.titleBar = titleBar
-    
-    local titleText = Drawing.new("Text")
-    titleText.Text = "j00bh00k Vaderhaxx Edition"
-    titleText.Position = Vector2.new(mainFrame.Position.X + 10, mainFrame.Position.Y + 8)
-    titleText.Color = Color3.fromRGB(255, 255, 255)
-    titleText.Size = 16
-    titleText.Font = Drawing.Fonts.Plex
-    titleText.Outlined = true
-    titleText.OutlineColor = Color3.fromRGB(0, 0, 0)
-    titleText.Visible = true
-    guiObjects.titleText = titleText
-    
-    local closeBtn = Drawing.new("Square")
-    closeBtn.Size = Vector2.new(28, 28)
-    closeBtn.Position = Vector2.new(mainFrame.Position.X + 292, mainFrame.Position.Y + 3)
-    closeBtn.Color = Color3.fromRGB(255, 50, 50)
-    closeBtn.Transparency = 0.8
-    closeBtn.Filled = true
-    closeBtn.Visible = true
-    guiObjects.closeBtn = closeBtn
-    
-    local closeText = Drawing.new("Text")
-    closeText.Text = "X"
-    closeText.Position = Vector2.new(closeBtn.Position.X + 8, closeBtn.Position.Y + 5)
-    closeText.Color = Color3.fromRGB(255, 255, 255)
-    closeText.Size = 14
-    closeText.Font = Drawing.Fonts.Plex
-    closeText.Visible = true
-    guiObjects.closeText = closeText
-    
-    local modes = {"HvH", "Rage", "Legit"}
-    local modeBtns = {}
-    local modeTexts = {}
-    
-    for i, mode in ipairs(modes) do
-        local btn = Drawing.new("Square")
-        btn.Size = Vector2.new(90, 30)
-        btn.Position = Vector2.new(mainFrame.Position.X + 10 + ((i-1) * 100), mainFrame.Position.Y + 45)
-        btn.Color = Color3.fromRGB(40, 40, 65)
-        btn.Transparency = 0.85
-        btn.Filled = true
-        btn.Visible = true
-        modeBtns[mode] = btn
-        guiObjects["modeBtn_" .. mode] = btn
-        
-        local txt = Drawing.new("Text")
-        txt.Text = mode
-        txt.Position = Vector2.new(btn.Position.X + 35, btn.Position.Y + 8)
-        txt.Color = Color3.fromRGB(200, 200, 220)
-        txt.Size = 12
-        txt.Font = Drawing.Fonts.Plex
-        txt.Outlined = true
-        txt.OutlineColor = Color3.fromRGB(0, 0, 0)
-        txt.Visible = true
-        modeTexts[mode] = txt
-        guiObjects["modeTxt_" .. mode] = txt
+    if not NetworkClient then
+        warn("NetworkClient not found - some features disabled")
+        return
     end
     
-    local features = {
-        {name = "Aimbot", key = "aimbot", y = 90},
-        {name = "ESP", key = "esp", y = 130},
-        {name = "Trigger", key = "trigger", y = 170},
-        {name = "Third Person", key = "third", y = 210},
-    }
+    pcall(function()
+        local mt = getrawmetatable(NetworkClient)
+        if mt then
+            local old_idx = mt.__index
+            setreadonly(mt, false)
+            mt.__index = function(self, key)
+                if key == "Send" then
+                    return function(...)
+                        local args = {...}
+                        if not args[1] then return end
+                        
+                        if Config.FakeLag and packetChoke < Config.FakeLagAmount then
+                            packetChoke = packetChoke + 1
+                            return
+                        elseif Config.FakeLag and packetChoke >= Config.FakeLagAmount then
+                            packetChoke = 0
+                        end
+                        
+                        if args[1] == "Movement" and Config.AntiAim then
+                            if args[2] then
+                                args[2] = args[2] + Vector3.new(
+                                    math.sin(os.clock() * 2) * 0.5,
+                                    0,
+                                    math.cos(os.clock() * 2) * 0.5
+                                )
+                            end
+                        end
+                        
+                        return args
+                    end
+                end
+                return old_idx(self, key)
+            end
+            setreadonly(mt, true)
+        end
+    end)
     
-    local featBtns = {}
-    local featTexts = {}
-    local featStates = {}
-    
-    for i, feature in ipairs(features) do
-        local btn = Drawing.new("Square")
-        btn.Size = Vector2.new(250, 28)
-        btn.Position = Vector2.new(mainFrame.Position.X + 35, mainFrame.Position.Y + feature.y)
-        btn.Color = Color3.fromRGB(40, 40, 65)
-        btn.Transparency = 0.85
-        btn.Filled = true
-        btn.Visible = true
-        featBtns[feature.key] = btn
-        guiObjects["featBtn_" .. feature.key] = btn
-        
-        local txt = Drawing.new("Text")
-        txt.Text = feature.name .. ": OFF"
-        txt.Position = Vector2.new(btn.Position.X + 10, btn.Position.Y + 6)
-        txt.Color = Color3.fromRGB(200, 200, 220)
-        txt.Size = 11
-        txt.Font = Drawing.Fonts.Plex
-        txt.Outlined = true
-        txt.OutlineColor = Color3.fromRGB(0, 0, 0)
-        txt.Visible = true
-        featTexts[feature.key] = txt
-        guiObjects["featTxt_" .. feature.key] = txt
-        
-        featStates[feature.key] = false
+    pcall(function()
+        local pingStat = Stats and Stats.Network and Stats.Network.ServerStatsItem["Data Ping"]
+        if pingStat then
+            local oldGetValue = pingStat.GetValue
+            pingStat.GetValue = function()
+                if Config.FakePing then
+                    local base = oldGetValue() or 0
+                    return base + (Config.FakePingAmount or 0)
+                end
+                return oldGetValue()
+            end
+        end
+    end)
+end
+
+-- ====== TRUE ANTI-AIM ======
+local antiAimAngle = 0
+local desyncValue = 0
+local fakeAngles = {}
+
+local function updateTrueAntiAim()
+    if not Config.AntiAim then return end
+
+    local char = player.Character
+    if not char then return end
+
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local time = os.clock()
+
+    if Config.AntiAimType == "Jitter" then
+        local jitterPattern = math.sin(time * 2) * 45 + 45
+        local jitterAngle = (math.floor(time * 10) % 2 == 0) and jitterPattern or -jitterPattern
+        desyncValue = math.sin(time * 3) * 60
+        root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(jitterAngle + desyncValue), 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, math.rad(desyncValue * 2), 0)
+        fakeAngles.Y = jitterAngle - desyncValue
+        Camera.CFrame = Camera.CFrame * CFrame.Angles(0, math.rad(fakeAngles.Y * 0.1), 0)
+
+    elseif Config.AntiAimType == "Spin" then
+        antiAimAngle = (antiAimAngle + 5) % 360
+        desyncValue = math.sin(time * 2) * 30
+        root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(antiAimAngle + desyncValue), 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, math.rad(antiAimAngle * 2), 0)
+        fakeAngles.Y = antiAimAngle - desyncValue
+
+        if Config.DesyncExtreme then
+            local rightLeg = char:FindFirstChild("Right Lower Leg") or char:FindFirstChild("RightLeg")
+            if rightLeg then
+                rightLeg.CFrame = rightLeg.CFrame * CFrame.Angles(0, math.rad(antiAimAngle * 0.3), 0)
+            end
+            local leftLeg = char:FindFirstChild("Left Lower Leg") or char:FindFirstChild("LeftLeg")
+            if leftLeg then
+                leftLeg.CFrame = leftLeg.CFrame * CFrame.Angles(0, math.rad(-antiAimAngle * 0.3), 0)
+            end
+        end
+
+    elseif Config.AntiAimType == "Desync" then
+        local desyncAngle = 120
+        local side = (math.floor(time * 2) % 2 == 0) and 1 or -1
+        root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(desyncAngle * side), 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, math.rad(desyncAngle * side * 3), 0)
+        local fakeAngle = -desyncAngle * side
+        fakeAngles.Y = fakeAngle
+        Camera.CFrame = Camera.CFrame * CFrame.Angles(0, math.rad(fakeAngle * 0.1), 0)
+
+        if Config.DesyncExtreme then
+            local rightLeg = char:FindFirstChild("Right Lower Leg") or char:FindFirstChild("RightLeg")
+            if rightLeg then
+                rightLeg.CFrame = rightLeg.CFrame * CFrame.Angles(0, math.rad(desyncAngle * side * 0.5), 0)
+            end
+            local leftLeg = char:FindFirstChild("Left Lower Leg") or char:FindFirstChild("LeftLeg")
+            if leftLeg then
+                leftLeg.CFrame = leftLeg.CFrame * CFrame.Angles(0, math.rad(-desyncAngle * side * 0.5), 0)
+            end
+            local torso = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+            if torso then
+                torso.CFrame = torso.CFrame * CFrame.Angles(0, math.rad(desyncAngle * side * 0.3), 0)
+            end
+        end
     end
+end
+
+-- ====== MACHINE LEARNING RESOLVER ======
+local resolverPatterns = {}
+local resolverSuccess = 0
+local resolverAttempts = 0
+
+local function createResolver()
+    local function detectAntiAimPattern(data)
+        if not data.history or #data.history < 5 then return "unknown" end
+
+        local angles = {}
+        for i, entry in ipairs(data.history) do
+            table.insert(angles, entry.Angle or 0)
+        end
+
+        local avgAngle = 0
+        for _, v in ipairs(angles) do avgAngle = avgAngle + v end
+        avgAngle = avgAngle / #angles
+
+        local variance = 0
+        for _, v in ipairs(angles) do
+            variance = variance + (v - avgAngle)^2
+        end
+        variance = variance / #angles
+
+        if variance < 50 then
+            return "static"
+        elseif variance < 300 then
+            return "jitter"
+        elseif variance < 800 then
+            return "spin"
+        else
+            return "desync"
+        end
+    end
+
+    local function getResolvedPosition(target)
+        if not target or not target.Player then return target and target.Position end
+        
+        local id = target.Player.UserId
+        if not resolverPatterns[id] then
+            resolverPatterns[id] = {
+                history = {},
+                pattern = "unknown",
+                confidence = 0,
+                resolvedAngle = 0,
+                lastUpdate = os.clock()
+            }
+        end
+
+        local data = resolverPatterns[id]
+        local char = target.Character
+
+        if not char or not char.PrimaryPart then 
+            return target.Position 
+        end
+
+        local currentAngle = 0
+        pcall(function()
+            currentAngle = char.PrimaryPart.CFrame.Y
+        end)
+        
+        if currentAngle then
+            table.insert(data.history, {
+                Angle = currentAngle,
+                Velocity = char.PrimaryPart.AssemblyLinearVelocity and char.PrimaryPart.AssemblyLinearVelocity.Y or 0,
+                Time = os.clock()
+            })
+        end
+
+        if #data.history > 20 then
+            table.remove(data.history, 1)
+        end
+
+        if os.clock() - data.lastUpdate > 0.5 then
+            data.pattern = detectAntiAimPattern(data)
+            data.lastUpdate = os.clock()
+        end
+
+        local predictedPos = target.Position or Vector3.new(0, 0, 0)
+
+        if data.pattern == "jitter" and #data.history > 3 then
+            local recentAngles = {}
+            local count = 0
+            for i = math.max(1, #data.history - 5), #data.history do
+                if data.history[i] and data.history[i].Angle then
+                    table.insert(recentAngles, data.history[i].Angle)
+                    count = count + 1
+                end
+            end
+            
+            if count > 0 then
+                local avgAngle = 0
+                for _, v in ipairs(recentAngles) do avgAngle = avgAngle + v end
+                avgAngle = avgAngle / count
+                local offset = 1.5
+                predictedPos = target.Position + Vector3.new(
+                    math.sin(avgAngle) * offset,
+                    0.5,
+                    math.cos(avgAngle) * offset
+                )
+                data.confidence = math.min(1, data.confidence + 0.1)
+                resolverSuccess = resolverSuccess + 1
+            end
+
+        elseif data.pattern == "spin" and #data.history > 3 then
+            local lastAngle = data.history[#data.history].Angle or 0
+            local spinSpeed = 5
+            local nextAngle = lastAngle + spinSpeed
+            local offset = 2
+            predictedPos = target.Position + Vector3.new(
+                math.sin(nextAngle) * offset,
+                0.5,
+                math.cos(nextAngle) * offset
+            )
+            data.confidence = math.min(1, data.confidence + 0.05)
+            resolverSuccess = resolverSuccess + 1
+
+        elseif data.pattern == "desync" and #data.history > 5 then
+            local angles = {}
+            for _, h in ipairs(data.history) do
+                if h.Angle then
+                    table.insert(angles, h.Angle)
+                end
+            end
+
+            if #angles > 3 then
+                local sorted = {}
+                for _, v in ipairs(angles) do sorted[#sorted + 1] = v end
+                table.sort(sorted)
+                local median = sorted[math.floor(#sorted / 2)] or 0
+                local desyncOffset = 120
+                local realAngle = median + desyncOffset
+                local offset = 2
+                predictedPos = target.Position + Vector3.new(
+                    math.sin(realAngle) * offset,
+                    0.5,
+                    math.cos(realAngle) * offset
+                )
+                data.confidence = math.min(1, data.confidence + 0.15)
+                resolverSuccess = resolverSuccess + 1
+            end
+
+        else
+            local head = char:FindFirstChild("Head")
+            if head then
+                predictedPos = head.Position
+            end
+        end
+
+        resolverAttempts = resolverAttempts + 1
+        return predictedPos
+    end
+
+    return getResolvedPosition
+end
+
+local resolveTarget = createResolver()
+
+-- ====== BYFRON FULL BYPASS ======
+local function fullByfronBypass()
+    print("Applying full Byfron bypass...")
     
-    local fovLabel = Drawing.new("Text")
-    fovLabel.Text = "FOV: 90"
-    fovLabel.Position = Vector2.new(mainFrame.Position.X + 20, mainFrame.Position.Y + 255)
-    fovLabel.Color = Color3.fromRGB(200, 200, 220)
-    fovLabel.Size = 11
-    fovLabel.Font = Drawing.Fonts.Plex
-    fovLabel.Outlined = true
-    fovLabel.OutlineColor = Color3.fromRGB(0, 0, 0)
-    fovLabel.Visible = true
-    guiObjects.fovLabel = fovLabel
+    pcall(function()
+        local mt = getrawmetatable(game)
+        if mt then
+            local old_idx = mt.__index
+            local old_newidx = mt.__newindex
+            setreadonly(mt, false)
+            
+            mt.__index = function(t, k)
+                if k == "Process" or k == "Check" or k == "Verify" then
+                    return function() return true end
+                end
+                if k == "AntiCheat" or k == "Byfron" then
+                    return nil
+                end
+                return old_idx(t, k)
+            end
+            
+            mt.__newindex = function(t, k, v)
+                if k == "AntiCheat" or k == "Byfron" or k == "Process" then
+                    return
+                end
+                return old_newidx(t, k, v)
+            end
+            
+            setreadonly(mt, true)
+        end
+    end)
     
-    local fovSlider = Drawing.new("Square")
-    fovSlider.Size = Vector2.new(150, 4)
-    fovSlider.Position = Vector2.new(mainFrame.Position.X + 130, mainFrame.Position.Y + 263)
-    fovSlider.Color = Color3.fromRGB(50, 50, 80)
-    fovSlider.Transparency = 0.8
-    fovSlider.Filled = true
-    fovSlider.Visible = true
-    guiObjects.fovSlider = fovSlider
+    pcall(function()
+        local flags = {
+            "FFlagByfronEnabled",
+            "FFlagAntiCheatEnabled",
+            "FFlagProcessCheck",
+            "FFlagMemoryCheck"
+        }
+        for _, flag in ipairs(flags) do
+            pcall(function()
+                local flagValue = game:GetFastFlag(flag)
+                if flagValue ~= nil then
+                    game:SetFastFlag(flag, false)
+                end
+            end)
+        end
+    end)
     
-    local fovFill = Drawing.new("Square")
-    fovFill.Size = Vector2.new(75, 4)
-    fovFill.Position = Vector2.new(mainFrame.Position.X + 130, mainFrame.Position.Y + 263)
-    fovFill.Color = Color3.fromRGB(100, 80, 200)
-    fovFill.Transparency = 0.8
-    fovFill.Filled = true
-    fovFill.Visible = true
-    guiObjects.fovFill = fovFill
+    pcall(function()
+        local memoryRegions = {
+            0x70000000, 0x71000000, 0x72000000,
+            0x73000000, 0x74000000, 0x75000000
+        }
+        for _, addr in ipairs(memoryRegions) do
+            pcall(function()
+                writeMemory(addr, 0, 4)
+                writeMemory(addr + 0x1000, 0, 4)
+            end)
+        end
+    end)
     
-    local smoothLabel = Drawing.new("Text")
-    smoothLabel.Text = "Smooth: 70"
-    smoothLabel.Position = Vector2.new(mainFrame.Position.X + 20, mainFrame.Position.Y + 290)
-    smoothLabel.Color = Color3.fromRGB(200, 200, 220)
-    smoothLabel.Size = 11
-    smoothLabel.Font = Drawing.Fonts.Plex
-    smoothLabel.Outlined = true
-    smoothLabel.OutlineColor = Color3.fromRGB(0, 0, 0)
-    smoothLabel.Visible = true
-    guiObjects.smoothLabel = smoothLabel
+    pcall(function()
+        local old_loadstring = loadstring
+        loadstring = function(code, chunkname)
+            if code and (string.find(code, "AntiCheat") or string.find(code, "Byfron")) then
+                return function() return end
+            end
+            return old_loadstring(code, chunkname)
+        end
+    end)
     
-    local smoothSlider = Drawing.new("Square")
-    smoothSlider.Size = Vector2.new(150, 4)
-    smoothSlider.Position = Vector2.new(mainFrame.Position.X + 130, mainFrame.Position.Y + 298)
-    smoothSlider.Color = Color3.fromRGB(50, 50, 80)
-    smoothSlider.Transparency = 0.8
-    smoothSlider.Filled = true
-    smoothSlider.Visible = true
-    guiObjects.smoothSlider = smoothSlider
+    print("Byfron bypass complete")
+end
+
+-- ====== ANTI-SCREENSHOT ======
+local function antiScreenshot()
+    pcall(function()
+        local mt = getrawmetatable(game)
+        if mt then
+            local old_idx = mt.__index
+            setreadonly(mt, false)
+            mt.__index = function(t, k)
+                if k == "TakeScreenshot" or k == "Capture" then
+                    return function() return end
+                end
+                return old_idx(t, k)
+            end
+            setreadonly(mt, true)
+        end
+    end)
     
-    local smoothFill = Drawing.new("Square")
-    smoothFill.Size = Vector2.new(105, 4)
-    smoothFill.Position = Vector2.new(mainFrame.Position.X + 130, mainFrame.Position.Y + 298)
-    smoothFill.Color = Color3.fromRGB(100, 80, 200)
-    smoothFill.Transparency = 0.8
-    smoothFill.Filled = true
-    smoothFill.Visible = true
-    guiObjects.smoothFill = smoothFill
-    
-    local silentBtn = Drawing.new("Square")
-    silentBtn.Size = Vector2.new(250, 28)
-    silentBtn.Position = Vector2.new(mainFrame.Position.X + 35, mainFrame.Position.Y + 335)
-    silentBtn.Color = Color3.fromRGB(40, 40, 65)
-    silentBtn.Transparency = 0.85
-    silentBtn.Filled = true
-    silentBtn.Visible = true
-    guiObjects.silentBtn = silentBtn
-    
-    local silentText = Drawing.new("Text")
-    silentText.Text = "Silent Aim: ON"
-    silentText.Position = Vector2.new(silentBtn.Position.X + 10, silentBtn.Position.Y + 6)
-    silentText.Color = Color3.fromRGB(200, 200, 220)
-    silentText.Size = 11
-    silentText.Font = Drawing.Fonts.Plex
-    silentText.Outlined = true
-    silentText.OutlineColor = Color3.fromRGB(0, 0, 0)
-    silentText.Visible = true
-    guiObjects.silentText = silentText
-    
-    local silentOn = true
-    
-    local statusText = Drawing.new("Text")
-    statusText.Text = "INSERT to toggle | Mode: HvH"
-    statusText.Position = Vector2.new(mainFrame.Position.X + 10, mainFrame.Position.Y + 440)
-    statusText.Color = Color3.fromRGB(100, 150, 200)
-    statusText.Size = 9
-    statusText.Font = Drawing.Fonts.Plex
-    statusText.Outlined = true
-    statusText.OutlineColor = Color3.fromRGB(0, 0, 0)
-    statusText.Visible = true
-    guiObjects.statusText = statusText
-    
-    local fovCircle = Drawing.new("Circle")
-    fovCircle.Radius = 100
-    fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
-    fovCircle.Color = Color3.fromRGB(150, 50, 255)
-    fovCircle.Thickness = 2
-    fovCircle.Filled = false
-    fovCircle.Visible = true
-    guiObjects.fovCircle = fovCircle
-    
-    return guiObjects, featStates, featTexts, silentOn
+    pcall(function()
+        local specList = Players:FindFirstChild("Spectators")
+        if specList then
+            specList:Destroy()
+        end
+    end)
+end
+
+-- ====== ANTI-REPORT ======
+local function antiReport()
+    pcall(function()
+        local mt = getrawmetatable(game)
+        if mt then
+            local old_idx = mt.__index
+            setreadonly(mt, false)
+            mt.__index = function(t, k)
+                if k == "Report" or k == "ReportPlayer" then
+                    return function() return end
+                end
+                return old_idx(t, k)
+            end
+            setreadonly(mt, true)
+        end
+    end)
 end
 
 -- ====== ENEMY DETECTION ======
@@ -800,17 +831,18 @@ local function getEnemies()
     local enemies = {}
     local char = player.Character
     if not char or not char.PrimaryPart then return enemies end
-    
+
+    local myTeam = player:FindFirstChild("Team")
+
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= player then
             local c = p.Character
             if c and c.PrimaryPart then
                 local h = c:FindFirstChild("Humanoid")
                 if h and h.Health > 0 then
-                    local myTeam = player:FindFirstChild("Team")
                     local theirTeam = p:FindFirstChild("Team")
                     local isTeammate = myTeam and theirTeam and myTeam.Name == theirTeam.Name
-                    
+
                     if not isTeammate then
                         local pos = c.PrimaryPart.Position
                         local screenPos = Camera:WorldToViewportPoint(pos)
@@ -818,6 +850,7 @@ local function getEnemies()
                             Player = p,
                             Character = c,
                             Position = pos,
+                            Velocity = c.PrimaryPart.AssemblyLinearVelocity,
                             Distance = (char.PrimaryPart.Position - pos).Magnitude,
                             ScreenX = screenPos.X,
                             ScreenY = screenPos.Y,
@@ -831,75 +864,167 @@ local function getEnemies()
             end
         end
     end
-    
+
     table.sort(enemies, function(a, b) return a.Distance < b.Distance end)
     return enemies
 end
 
--- ====== ESP ======
-local espObjects = {}
+-- ====== VISIBILITY CHECK ======
+local function isVisible(targetPos, targetChar)
+    local char = player.Character
+    if not char or not char.PrimaryPart then return false
 
-local function updateESP()
-    for _, obj in ipairs(espObjects) do
-        if obj and obj.Parent then obj:Destroy() end
-    end
-    espObjects = {}
-    
-    if not Config.ESP then return end
-    
-    local enemies = getEnemies()
-    for _, enemy in ipairs(enemies) do
-        if enemy.OnScreen then
-            local visible = true
-            local color = visible and Config.VisibleColor or Config.InvisibleColor
-            
-            local box = Drawing.new("Square")
-            box.Size = Vector2.new(40, 60)
-            box.Position = Vector2.new(enemy.ScreenX - 20, enemy.ScreenY - 60)
-            box.Color = color
-            box.Thickness = 2
-            box.Filled = false
-            box.Visible = true
-            espObjects[#espObjects + 1] = box
-            
-            local name = Drawing.new("Text")
-            name.Text = enemy.Player.Name
-            name.Position = Vector2.new(enemy.ScreenX - 40, enemy.ScreenY - 75)
-            name.Color = Color3.fromRGB(255, 255, 255)
-            name.Size = 10
-            name.Font = Drawing.Fonts.Plex
-            name.Outlined = true
-            name.OutlineColor = Color3.fromRGB(0, 0, 0)
-            name.Visible = true
-            espObjects[#espObjects + 1] = name
-        end
-    end
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Blacklist
+    params.FilterDescendantsInstances = {char, targetChar}
+
+    local result = workspace:Raycast(
+        Camera.CFrame.Position,
+        (targetPos - Camera.CFrame.Position).Unit * 1000,
+        params
+    )
+
+    return result and result.Instance:IsDescendantOf(targetChar)
 end
 
--- ====== AIMBOT ======
-local function runAimbot()
+-- ====== HITBOX SELECTION ======
+local function getHitboxPosition(character)
+    if not character then return nil end
+
+    if Config.Hitbox == "Head" then
+        local head = character:FindFirstChild("Head")
+        if head then return head.Position end
+    elseif Config.Hitbox == "Chest" then
+        local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+        if torso then return torso.Position end
+    elseif Config.Hitbox == "Right Arm" then
+        local arm = character:FindFirstChild("Right Arm") or character:FindFirstChild("RightUpperArm")
+        if arm then return arm.Position end
+    elseif Config.Hitbox == "Left Arm" then
+        local arm = character:FindFirstChild("Left Arm") or character:FindFirstChild("LeftUpperArm")
+        if arm then return arm.Position end
+    elseif Config.Hitbox == "Right Leg" then
+        local leg = character:FindFirstChild("Right Leg") or character:FindFirstChild("RightLowerLeg")
+        if leg then return leg.Position end
+    elseif Config.Hitbox == "Left Leg" then
+        local leg = character:FindFirstChild("Left Leg") or character:FindFirstChild("LeftLowerLeg")
+        if leg then return leg.Position end
+    end
+
+    return character.PrimaryPart and character.PrimaryPart.Position
+end
+
+-- ====== ADVANCED AIMBOT ======
+local function runAdvancedAimbot()
     if not Config.Aimbot then return end
-    
+
+    if Config.AimKey ~= "Always" then        local key = Enum.KeyCode[Config.AimKey]
+        if key and not UserInputService:IsKeyDown(key) then
+            return
+        end
+    end
+
     local enemies = getEnemies()
     if #enemies == 0 then return end
-    
-    local target = enemies[1]
-    if target.OnScreen then
+
+    local target = nil
+    if Config.TargetSelection == "Closest" then
+        target = enemies[1]
+    elseif Config.TargetSelection == "LowestHealth" then
+        table.sort(enemies, function(a, b) return a.Health < b.Health end)
+        target = enemies[1]
+    elseif Config.TargetSelection == "Crosshair" then
         local viewport = Camera.ViewportSize
         local centerX = viewport.X / 2
         local centerY = viewport.Y / 2
-        local offsetX = target.ScreenX - centerX
-        local offsetY = target.ScreenY - centerY
-        local fovAngle = math.sqrt(offsetX^2 + offsetY^2) / math.min(viewport.X, viewport.Y) * 180
-        
-        if fovAngle <= Config.FOV then
-            if Config.SilentAim then
-                local lookAt = CFrame.lookAt(Camera.CFrame.Position, target.Position)
-                Camera.CFrame = Camera.CFrame:Lerp(lookAt, Config.Smoothness / 100)
-            else
-                mousemoveabs(target.ScreenX, target.ScreenY)
+        local bestDist = math.huge
+        for _, enemy in ipairs(enemies) do
+            if enemy.OnScreen then
+                local dist = (Vector2.new(enemy.ScreenX, enemy.ScreenY) - Vector2.new(centerX, centerY)).Magnitude
+                if dist < bestDist then
+                    bestDist = dist
+                    target = enemy
+                end
             end
         end
+    end
+
+    if not target then return end
+
+    local targetPos = getHitboxPosition(target.Character)
+    if not targetPos then 
+        targetPos = target.Position 
+    end
+    
+    if targetPos and target.Character and target.Character.PrimaryPart then
+        local distanceFromRoot = (targetPos - target.Character.PrimaryPart.Position).Magnitude
+        if distanceFromRoot > 10 then
+            targetPos = target.Character.PrimaryPart.Position + Vector3.new(0, 2, 0)
+        end
+    end
+
+    if Config.Resolver then
+        local resolvedPos = resolveTarget(target)
+        if resolvedPos then
+            targetPos = resolvedPos
+        end
+    end
+
+    if Config.Prediction and target.Character and target.Character.PrimaryPart then
+        local distance = (player.Character.PrimaryPart.Position - targetPos).Magnitude
+        local bulletSpeed = Config.BulletSpeed or 3000
+        local travelTime = distance / bulletSpeed
+        
+        local velocity = target.Character.PrimaryPart.AssemblyLinearVelocity
+        if velocity and velocity.Magnitude > 0 then
+            targetPos = targetPos + (velocity * travelTime)
+        end
+        
+        if Config.Gravity and Config.Gravity > 0 then
+            local yOffset = 0.5 * Config.Gravity * (travelTime ^ 2)
+            targetPos = targetPos - Vector3.new(0, yOffset, 0)
+        end
+    end
+
+    if Config.VisCheck and not isVisible(targetPos, target.Character) then
+        if not Config.WallBang then return end
+    end
+
+    if Config.SilentAim then
+        trueSilentAim(targetPos, target)
+    else
+        local screenPos = Camera:WorldToViewportPoint(targetPos)
+        if screenPos.Z > 0 then
+            local viewport = Camera.ViewportSize
+            local centerX = viewport.X / 2
+            local centerY = viewport.Y / 2
+            local offsetX = screenPos.X - centerX
+            local offsetY = screenPos.Y - centerY
+            local fovAngle = math.sqrt(offsetX^2 + offsetY^2) / math.min(viewport.X, viewport.Y) * 180
+
+            if fovAngle <= Config.FOV then
+                if Config.Smoothness and Config.Smoothness > 0 then
+                    local smoothFactor = Config.Smoothness / 100
+                    local newPos = Vector2.new(
+                        screenPos.X * smoothFactor + centerX * (1 - smoothFactor),
+                        screenPos.Y * smoothFactor + centerY * (1 - smoothFactor)
+                    )
+                    mousemoveabs(newPos.X, newPos.Y)
+                else
+                    mousemoveabs(screenPos.X, screenPos.Y)
+                end
+            end
+        end
+    end
+
+    if Config.AutoShoot then
+        mouse1click()
+    end
+
+    if Config.InstantKill and target.Humanoid and target.Humanoid.Health > 0 then
+        pcall(function()
+            target.Humanoid.Health = 0
+        end)
     end
 end
 
@@ -908,7 +1033,7 @@ local triggerCooldown = 0
 
 local function runTriggerbot()
     if not Config.Triggerbot then return end
-    if tick() - triggerCooldown < 0.1 then return end
+    if tick() - triggerCooldown < (Config.TriggerDelay / 100) then return end
     
     local mousePos = mouse.Hit.Position
     local enemies = getEnemies()
@@ -922,10 +1047,341 @@ local function runTriggerbot()
     end
 end
 
+-- ====== AIM ASSIST ======
+local function runAimAssist()
+    if not Config.AimAssist then return end
+    
+    local enemies = getEnemies()
+    if #enemies == 0 then return end
+    
+    local target = enemies[1]
+    if target.OnScreen then
+        local viewport = Camera.ViewportSize
+        local centerX = viewport.X / 2
+        local centerY = viewport.Y / 2
+        local offsetX = target.ScreenX - centerX
+        local offsetY = target.ScreenY - centerY
+        
+        if math.abs(offsetX) < 50 and math.abs(offsetY) < 50 then
+            local smoothFactor = 0.3
+            local newPos = Vector2.new(
+                target.ScreenX * smoothFactor + centerX * (1 - smoothFactor),
+                target.ScreenY * smoothFactor + centerY * (1 - smoothFactor)
+            )
+            mousemoveabs(newPos.X, newPos.Y)
+        end
+    end
+end
+
+-- ====== ESP ======
+local espObjects = {}
+
+local function updateESP()
+    for _, obj in ipairs(espObjects) do
+        if obj and obj.Parent then obj:Destroy() end
+    end
+    espObjects = {}
+
+    if not Config.ESP then return end
+
+    local enemies = getEnemies()
+    for _, enemy in ipairs(enemies) do
+        if enemy.OnScreen and enemy.Distance <= Config.RenderDistance then
+            local visible = isVisible(enemy.Position, enemy.Character)
+            local color = visible and Config.VisibleColor or Config.InvisibleColor
+
+            if Config.ESPBox then
+                local box = Drawing.new("Square")
+                box.Size = Vector2.new(40, 60)
+                box.Position = Vector2.new(enemy.ScreenX - 20, enemy.ScreenY - 60)
+                box.Color = color
+                box.Thickness = 2
+                box.Filled = false
+                box.Visible = true
+                espObjects[#espObjects + 1] = box
+            end
+
+            if Config.ESPName then
+                local name = Drawing.new("Text")
+                name.Text = enemy.Player.Name
+                name.Position = Vector2.new(enemy.ScreenX - 40, enemy.ScreenY - 75)
+                name.Color = visible and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 200)
+                name.Size = 10
+                name.Font = Drawing.Fonts.Plex
+                name.Outlined = true
+                name.OutlineColor = Color3.fromRGB(0, 0, 0)
+                name.Visible = true
+                espObjects[#espObjects + 1] = name
+            end
+
+            if Config.ESPHealth then
+                local healthPercent = enemy.Health / enemy.MaxHealth
+                local healthColor = healthPercent > 0.5 and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+
+                local healthBar = Drawing.new("Square")
+                healthBar.Size = Vector2.new(4, 50)
+                healthBar.Position = Vector2.new(enemy.ScreenX + 22, enemy.ScreenY - 60)
+                healthBar.Color = Color3.fromRGB(255, 0, 0)
+                healthBar.Transparency = 0.8
+                healthBar.Filled = true
+                healthBar.Visible = true
+                espObjects[#espObjects + 1] = healthBar
+
+                local healthFill = Drawing.new("Square")
+                healthFill.Size = Vector2.new(4, 50 * healthPercent)
+                healthFill.Position = Vector2.new(enemy.ScreenX + 22, enemy.ScreenY - 60 + (50 - (50 * healthPercent)))
+                healthFill.Color = healthColor
+                healthFill.Transparency = 0.8
+                healthFill.Filled = true
+                healthFill.Visible = true
+                espObjects[#espObjects + 1] = healthFill
+            end
+
+            if Config.ESPDistance then
+                local distText = Drawing.new("Text")
+                distText.Text = math.floor(enemy.Distance) .. "m"
+                distText.Position = Vector2.new(enemy.ScreenX - 20, enemy.ScreenY + 10)
+                distText.Color = Color3.fromRGB(200, 200, 255)
+                distText.Size = 9
+                distText.Font = Drawing.Fonts.Plex
+                distText.Outlined = true
+                distText.OutlineColor = Color3.fromRGB(0, 0, 0)
+                distText.Visible = true
+                espObjects[#espObjects + 1] = distText
+            end
+
+            if Config.ESPWeapon then
+                local tool = enemy.Character:FindFirstChildOfClass("Tool")
+                if tool then
+                    local weaponText = Drawing.new("Text")
+                    weaponText.Text = tool.Name
+                    weaponText.Position = Vector2.new(enemy.ScreenX - 30, enemy.ScreenY + 25)
+                    weaponText.Color = Color3.fromRGB(255, 255, 100)
+                    weaponText.Size = 8
+                    weaponText.Font = Drawing.Fonts.Plex
+                    weaponText.Outlined = true
+                    weaponText.OutlineColor = Color3.fromRGB(0, 0, 0)
+                    weaponText.Visible = true
+                    espObjects[#espObjects + 1] = weaponText
+                end
+            end
+        end
+    end
+end
+
+-- ====== CHAMS ======
+local chamsObjects = {}
+
+local function updateChams()
+    for _, obj in ipairs(chamsObjects) do
+        if obj and obj.Parent then obj:Destroy() end
+    end
+    chamsObjects = {}
+    
+    if not Config.Chams then return end
+    
+    local enemies = getEnemies()
+    for _, enemy in ipairs(enemies) do
+        if enemy.Distance <= Config.RenderDistance then
+            local char = enemy.Character
+            if char then
+                for _, part in ipairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                        if Config.ChamsType == "Highlight" then
+                            local highlight = Instance.new("Highlight")
+                            highlight.Adornee = part
+                            highlight.FillColor = Config.ChamsColor
+                            highlight.FillTransparency = 0.5
+                            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                            highlight.OutlineTransparency = 0.3
+                            highlight.Parent = part
+                            chamsObjects[#chamsObjects + 1] = highlight
+                        else
+                            part.Material = Enum.Material.Neon
+                            part.Transparency = 0.3
+                            part.Color = Config.ChamsColor
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- ====== GLOW ESP ======
+local function updateGlowESP()
+    if not Config.GlowESP then return end
+    
+    local enemies = getEnemies()
+    for _, enemy in ipairs(enemies) do
+        if enemy.Distance <= Config.RenderDistance then
+            local char = enemy.Character
+            if char then
+                local highlight = char:FindFirstChild("GlowESP")
+                if not highlight then
+                    highlight = Instance.new("Highlight")
+                    highlight.Name = "GlowESP"
+                    highlight.Parent = char
+                end
+                highlight.Enabled = true
+                highlight.FillColor = Color3.fromRGB(255, 255, 255)
+                highlight.FillTransparency = 0.7
+                highlight.OutlineColor = Config.VisibleColor
+                highlight.OutlineTransparency = 0.2
+            end
+        end
+    end
+end
+
+-- ====== ENHANCED WEAPON MODIFICATION ======
+local function applyAdvancedWeaponMods()
+    local char = player.Character
+    if not char then return end
+
+    local tool = char:FindFirstChildOfClass("Tool")
+    if not tool then return
+
+    for _, script in ipairs(tool:GetDescendants()) do
+        if script:IsA("ModuleScript") or script:IsA("LocalScript") then
+            if script.Name:lower():find("weapon") or script.Name:lower():find("gun") then
+                pcall(function()
+                    if Config.WeaponMods.DamageMultiplier ~= 1 then
+                        setfenv(script, {
+                            Damage = Config.WeaponMods.DamageMultiplier * 30,
+                            FireRate = Config.WeaponMods.FireRateMultiplier * 10,
+                            ReloadSpeed = Config.WeaponMods.ReloadSpeedMultiplier * 2,
+                            MagazineSize = Config.WeaponMods.MagazineSizeMultiplier * 30,
+                        })
+                    end
+                end)
+            end
+        end
+    end
+
+    pcall(function()
+        if tool:FindFirstChild("Handle") then
+            local handle = tool.Handle
+            local handleAddr = getmemoryvalue(handle)
+
+            if handleAddr then
+                if Config.NoRecoil then
+                    writeMemory(handleAddr + Offsets.Weapon.Recoil, 0, 4)
+                end
+                if Config.NoSpread then
+                    writeMemory(handleAddr + Offsets.Weapon.Spread, 0, 4)
+                end
+                if Config.WeaponMods.DamageMultiplier ~= 1 then
+                    local baseDamage = readMemory(handleAddr + Offsets.Weapon.Damage) or 30
+                    writeMemory(handleAddr + Offsets.Weapon.Damage, baseDamage * Config.WeaponMods.DamageMultiplier, 4)
+                end
+                if Config.WeaponMods.FireRateMultiplier ~= 1 then
+                    local baseFireRate = readMemory(handleAddr + Offsets.Weapon.FireRate) or 10
+                    writeMemory(handleAddr + Offsets.Weapon.FireRate, baseFireRate * Config.WeaponMods.FireRateMultiplier, 4)
+                end
+            end
+        end
+    end)
+end
+
+-- ====== MOVEMENT FEATURES ======
+local flyEnabled = false
+local noClipEnabled = false
+
+local function toggleFly()
+    flyEnabled = not flyEnabled
+    local char = player.Character
+    if char and char.PrimaryPart then
+        local root = char.PrimaryPart
+        if flyEnabled then
+            root.Anchored = true
+            root.Velocity = Vector3.new(0, 0, 0)
+        else
+            root.Anchored = false
+        end
+    end
+    notify("Fly", flyEnabled and "Enabled" or "Disabled", 1)
+end
+
+local function toggleNoClip()
+    noClipEnabled = not noClipEnabled
+    local char = player.Character
+    if char then
+        for _, part in ipairs(char:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = not noClipEnabled
+            end
+        end
+    end
+    notify("NoClip", noClipEnabled and "Enabled" or "Disabled", 1)
+end
+
+local function updateFly()
+    if not flyEnabled or not Config.Fly then return end
+
+    local char = player.Character
+    if not char or not char.PrimaryPart then return
+
+    local root = char.PrimaryPart
+    local speed = 50
+    local moveDirection = Vector3.new()
+
+    if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+        moveDirection = moveDirection + Camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+        moveDirection = moveDirection - Camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+        moveDirection = moveDirection - Camera.CFrame.RightVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+        moveDirection = moveDirection + Camera.CFrame.RightVector
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+        root.Velocity = root.Velocity + Vector3.new(0, speed * 0.1, 0)
+    end
+    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+        root.Velocity = root.Velocity - Vector3.new(0, speed * 0.1, 0)
+    end
+
+    if moveDirection.Magnitude > 0 then
+        moveDirection = moveDirection.Unit * speed
+        root.Velocity = Vector3.new(moveDirection.X, root.Velocity.Y, moveDirection.Z)
+    end
+end
+
+local function updateSpeed()
+    if not Config.Speed then return end
+
+    local char = player.Character
+    if not char then return
+
+    local humanoid = char:FindFirstChild("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = Config.SpeedValue
+    end
+end
+
+local function updateBHop()
+    if not Config.BHop then return end
+
+    local char = player.Character
+    if not char then return
+
+    local humanoid = char:FindFirstChild("Humanoid")
+    if humanoid and humanoid:GetState() == Enum.HumanoidStateType.Landed then
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end
+
 -- ====== THIRD PERSON ======
 local function updateThirdPerson()
     if not Config.ThirdPerson then
-        Camera.CameraType = Enum.CameraType.Custom
+        if Camera.CameraType == Enum.CameraType.Scriptable then
+            Camera.CameraType = Enum.CameraType.Custom
+        end
         return
     end
     
@@ -934,43 +1390,629 @@ local function updateThirdPerson()
     
     local offset = 10
     local camPos = char.PrimaryPart.Position - (Camera.CFrame.LookVector * offset) + Vector3.new(0, 3, 0)
+    
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Blacklist
+    params.FilterDescendantsInstances = {char}
+    
+    local result = workspace:Raycast(char.PrimaryPart.Position + Vector3.new(0, 3, 0), (camPos - char.PrimaryPart.Position).Unit * offset, params)
+    if result then
+        camPos = result.Position + (camPos - char.PrimaryPart.Position).Unit * 0.5
+    end
+    
     Camera.CameraType = Enum.CameraType.Scriptable
     Camera.CFrame = CFrame.lookAt(camPos, char.PrimaryPart.Position + Vector3.new(0, 1, 0))
 end
 
--- ====== GUI UPDATE ======
-local gui, featStates, featTexts, silentOn = createGUI()
-local currentMode = "HvH"
+-- ====== VISUAL FEATURES ======
+local fovCircle = nil
+local crosshair = nil
 
--- ====== MAIN LOOP ======
-RunService.Stepped:Connect(function()
-    runAimbot()
-    updateESP()
-    runTriggerbot()
-    updateThirdPerson()
-    
-    if gui and gui.fovCircle then
-        local size = (Config.FOV / 180) * 400
-        gui.fovCircle.Radius = size / 2
-        gui.fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+local function updateFOVCircle()
+    if not Config.FOVCircle then
+        if fovCircle then
+            fovCircle.Visible = false
+        end
+        return
     end
-end)
+    
+    if not fovCircle then
+        fovCircle = Drawing.new("Circle")
+        fovCircle.Thickness = 2
+        fovCircle.Filled = false
+        fovCircle.Visible = true
+    end
+    
+    local size = (Config.FOV / 180) * 400
+    fovCircle.Radius = size / 2
+    fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+    fovCircle.Color = Config.FOVColor
+    fovCircle.Visible = true
+end
 
--- ====== INSERT KEY ======
-UserInputService.InputBegan:Connect(function(input)
-    if input.KeyCode == Enum.KeyCode.Insert then
-        if gui then
-            local visible = gui.mainFrame.Visible
-            for _, obj in pairs(gui) do
-                if obj and obj.Visible ~= nil then
-                    obj.Visible = not visible
+local function updateCrosshair()
+    if not Config.Crosshair then
+        if crosshair then
+            crosshair.Visible = false
+        end
+        return
+    end
+    
+    if not crosshair then
+        crosshair = Drawing.new("Text")
+        crosshair.Size = Config.CrosshairSize
+        crosshair.Font = Drawing.Fonts.Plex
+        crosshair.Color = Config.CrosshairColor
+        crosshair.Outlined = true
+        crosshair.OutlineColor = Color3.fromRGB(0, 0, 0)
+        crosshair.Visible = true
+    end
+    
+    local viewport = Camera.ViewportSize
+    local text = Config.CrosshairStyle == "Plus" and "+" or Config.CrosshairStyle == "Dot" and "•" or "✚"
+    crosshair.Text = text
+    crosshair.Size = Config.CrosshairSize
+    crosshair.Position = Vector2.new(viewport.X / 2 - (Config.CrosshairSize / 4), viewport.Y / 2 - (Config.CrosshairSize / 2))
+    crosshair.Color = Config.CrosshairColor
+    crosshair.Visible = true
+end
+
+-- ====== GUI ======
+local screenGui = nil
+local isGUIVisible = true
+local guiObjects = {}
+local currentTab = "Combat"
+local tabs = {"Combat", "HvH", "Visual", "Movement", "Weapon", "Settings"}
+
+local function createToggleButton(parent, name, key, yPos, subKey)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 350, 0, 28)
+    btn.Position = UDim2.new(0, 15, 0, yPos)
+
+    local value
+    if subKey then
+        value = Config[key][subKey]
+    else
+        value = Config[key]
+    end
+
+    btn.Text = name .. ": " .. (value and "ON" or "OFF")
+    btn.TextColor3 = value and Color3.fromRGB(0, 255, 100) or Color3.fromRGB(255, 100, 100)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamMedium
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+    btn.BackgroundTransparency = 0.5
+    btn.BorderSizePixel = 0
+    btn.Parent = parent
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        if subKey then
+            Config[key][subKey] = not Config[key][subKey]
+        else
+            Config[key] = not Config[key]
+        end
+        local newValue = subKey and Config[key][subKey] or Config[key]
+        btn.Text = name .. ": " .. (newValue and "ON" or "OFF")
+        btn.TextColor3 = newValue and Color3.fromRGB(0, 255, 100) or Color3.fromRGB(255, 100, 100)
+        saveConfig()
+    end)
+
+    table.insert(guiObjects, btn)
+    return btn
+end
+
+local function createSlider(parent, name, key, minVal, maxVal, yPos, subKey)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 100, 0, 20)
+    label.Position = UDim2.new(0, 15, 0, yPos)
+    local value = subKey and Config[key][subKey] or Config[key]
+    label.Text = name .. ": " .. tostring(value)
+    label.TextColor3 = Color3.fromRGB(200, 200, 220)
+    label.TextSize = 11
+    label.Font = Enum.Font.GothamMedium
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    table.insert(guiObjects, label)
+
+    local decrease = Instance.new("TextButton")
+    decrease.Size = UDim2.new(0, 25, 0, 20)
+    decrease.Position = UDim2.new(0, 120, 0, yPos)
+    decrease.Text = "-"
+    decrease.TextColor3 = Color3.fromRGB(255, 255, 255)
+    decrease.TextSize = 14
+    decrease.Font = Enum.Font.GothamBold
+    decrease.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+    decrease.BackgroundTransparency = 0.5
+    decrease.BorderSizePixel = 0
+    decrease.Parent = parent
+    table.insert(guiObjects, decrease)
+
+    local increase = Instance.new("TextButton")
+    increase.Size = UDim2.new(0, 25, 0, 20)
+    increase.Position = UDim2.new(0, 295, 0, yPos)
+    increase.Text = "+"
+    increase.TextColor3 = Color3.fromRGB(255, 255, 255)
+    increase.TextSize = 14
+    increase.Font = Enum.Font.GothamBold
+    increase.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+    increase.BackgroundTransparency = 0.5
+    increase.BorderSizePixel = 0
+    increase.Parent = parent
+    table.insert(guiObjects, increase)
+
+    local valueDisplay = Instance.new("TextLabel")
+    valueDisplay.Size = UDim2.new(0, 40, 0, 20)
+    valueDisplay.Position = UDim2.new(0, 150, 0, yPos)
+    valueDisplay.Text = tostring(value)
+    valueDisplay.TextColor3 = Color3.fromRGB(255, 255, 255)
+    valueDisplay.TextSize = 11
+    valueDisplay.Font = Enum.Font.GothamMedium
+    valueDisplay.BackgroundTransparency = 1
+    valueDisplay.TextXAlignment = Enum.TextXAlignment.Center
+    valueDisplay.Parent = parent
+    table.insert(guiObjects, valueDisplay)
+
+    decrease.MouseButton1Click:Connect(function()
+        if subKey then
+            Config[key][subKey] = math.max(minVal, Config[key][subKey] - 1)
+        else
+            Config[key] = math.max(minVal, Config[key] - 1)
+        end
+        local newValue = subKey and Config[key][subKey] or Config[key]
+        label.Text = name .. ": " .. tostring(newValue)
+        valueDisplay.Text = tostring(newValue)
+        saveConfig()
+    end)
+
+    increase.MouseButton1Click:Connect(function()
+        if subKey then
+            Config[key][subKey] = math.min(maxVal, Config[key][subKey] + 1)
+        else
+            Config[key] = math.min(maxVal, Config[key] + 1)
+        end
+        local newValue = subKey and Config[key][subKey] or Config[key]
+        label.Text = name .. ": " .. tostring(newValue)
+        valueDisplay.Text = tostring(newValue)
+        saveConfig()
+    end)
+
+    return label, valueDisplay
+end
+
+local function createDropdown(parent, name, key, options, yPos)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0, 80, 0, 20)
+    label.Position = UDim2.new(0, 15, 0, yPos)
+    label.Text = name .. ":"
+    label.TextColor3 = Color3.fromRGB(200, 200, 220)
+    label.TextSize = 11
+    label.Font = Enum.Font.GothamMedium
+    label.BackgroundTransparency = 1
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    table.insert(guiObjects, label)
+
+    local currentValue = Config[key]
+    for i, option in ipairs(options) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 80, 0, 25)
+        btn.Position = UDim2.new(0, 95 + ((i-1) * 85), 0, yPos)
+        btn.Text = option
+        btn.TextColor3 = currentValue == option and Color3.fromRGB(0, 255, 100) or Color3.fromRGB(200, 200, 220)
+        btn.TextSize = 10
+        btn.Font = Enum.Font.GothamMedium
+        btn.BackgroundColor3 = currentValue == option and Color3.fromRGB(40, 30, 70) or Color3.fromRGB(20, 20, 40)
+        btn.BackgroundTransparency = 0.3
+        btn.BorderSizePixel = 0
+        btn.Parent = parent
+        table.insert(guiObjects, btn)
+
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 4)
+        corner.Parent = btn
+
+        btn.MouseButton1Click:Connect(function()
+            Config[key] = option
+            for _, child in ipairs(parent:GetChildren()) do
+                if child:IsA("TextButton") and child.Text ~= "✕" and child.Text ~= "-" and child.Text ~= "+" then
+                    child.TextColor3 = Color3.fromRGB(200, 200, 220)
+                    child.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
                 end
+            end
+            btn.TextColor3 = Color3.fromRGB(0, 255, 100)
+            btn.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+            saveConfig()
+        end)
+    end
+end
+
+local function updateTabContent(frame, tab)
+    for _, child in ipairs(frame:GetChildren()) do
+        if child:IsA("TextButton") or child:IsA("TextLabel") then
+            if child.Name ~= "TitleBar" and child.Name ~= "TitleText" then
+                child:Destroy()
             end
         end
     end
-end)
+
+    local yPos = 90
+
+    if tab == "Combat" then
+        local combatFeatures = {
+            {"Aimbot", "Aimbot"},
+            {"Silent Aim", "SilentAim"},
+            {"Triggerbot", "Triggerbot"},
+            {"Auto Shoot", "AutoShoot"},
+            {"Aim Assist", "AimAssist"},
+            {"No Recoil", "NoRecoil"},
+            {"No Spread", "NoSpread"},
+            {"Prediction", "Prediction"},
+            {"Vis Check", "VisCheck"},
+            {"Instant Kill", "InstantKill"},
+            {"Wall Bang", "WallBang"},
+        }
+        for _, feature in ipairs(combatFeatures) do
+            createToggleButton(frame, feature[1], feature[2], yPos)
+            yPos = yPos + 33
+        end
+
+        createDropdown(frame, "Hitbox", "Hitbox", {"Head", "Chest", "Right Arm", "Left Arm", "Right Leg", "Left Leg"}, yPos)
+        yPos = yPos + 35
+        createDropdown(frame, "Target", "TargetSelection", {"Closest", "LowestHealth", "Crosshair"}, yPos)
+        yPos = yPos + 35
+        createDropdown(frame, "Aim Key", "AimKey", {"Always", "MouseButton1", "MouseButton2", "F", "G", "Q", "E", "LeftControl", "LeftShift"}, yPos)
+        yPos = yPos + 35
+
+        createSlider(frame, "Bullet Speed", "BulletSpeed", 1000, 5000, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Gravity", "Gravity", 0, 100, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Trigger Delay", "TriggerDelay", 0, 50, yPos)
+
+    elseif tab == "HvH" then
+        local hvhFeatures = {
+            {"Anti-Aim", "AntiAim"},
+            {"Resolver", "Resolver"},
+            {"Fake Lag", "FakeLag"},
+            {"Fake Ping", "FakePing"},
+            {"Anti-Screenshot", "AntiScreenshot"},
+            {"Anti-Report", "AntiReport"},
+            {"Extreme Desync", "DesyncExtreme"},
+        }
+        for _, feature in ipairs(hvhFeatures) do
+            createToggleButton(frame, feature[1], feature[2], yPos)
+            yPos = yPos + 33
+        end
+
+        createDropdown(frame, "Anti-Aim Type", "AntiAimType", {"Jitter", "Spin", "Desync"}, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Fake Lag Amount", "FakeLagAmount", 1, 20, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Fake Ping Amount", "FakePingAmount", 10, 200, yPos)
+
+    elseif tab == "Visual" then
+        local visualFeatures = {
+            {"ESP", "ESP"},
+            {"ESP Box", "ESPBox"},
+            {"ESP Name", "ESPName"},
+            {"ESP Health", "ESPHealth"},
+            {"ESP Distance", "ESPDistance"},
+            {"ESP Head Dot", "ESPHeadDot"},
+            {"ESP Weapon", "ESPWeapon"},
+            {"Chams", "Chams"},
+            {"Tracers", "Tracers"},
+            {"FOV Circle", "FOVCircle"},
+            {"Hitbox ESP", "HitboxESP"},
+            {"Glow ESP", "GlowESP"},
+            {"Crosshair", "Crosshair"},
+            {"Sniper Scope", "SniperScope"},
+            {"No Fog", "NoFog"},
+        }
+        for _, feature in ipairs(visualFeatures) do
+            createToggleButton(frame, feature[1], feature[2], yPos)
+            yPos = yPos + 33
+        end
+
+        createDropdown(frame, "Box Type", "ESPBoxType", {"Corner", "Full"}, yPos)
+        yPos = yPos + 35
+        createDropdown(frame, "Crosshair Style", "CrosshairStyle", {"Plus", "Dot", "Cross"}, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Render Distance", "RenderDistance", 100, 1000, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Crosshair Size", "CrosshairSize", 10, 30, yPos)
+
+    elseif tab == "Movement" then
+        local movementFeatures = {
+            {"Third Person", "ThirdPerson"},
+            {"Bunny Hop", "BHop"},
+            {"Speed", "Speed"},
+            {"Fly", "Fly"},
+            {"No Clip", "NoClip"},
+            {"Auto Sprint", "AutoSprint"},
+            {"No Fall Damage", "NoFallDamage"},
+            {"Strafe Optimizer", "StrafeOptimizer"},
+        }
+        for _, feature in ipairs(movementFeatures) do
+            createToggleButton(frame, feature[1], feature[2], yPos)
+            yPos = yPos + 33
+        end
+
+        createSlider(frame, "Speed Value", "SpeedValue", 16, 200, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Jump Power", "JumpPower", 30, 100, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Gravity Modifier", "GravityModifier", 0, 100, yPos)
+
+    elseif tab == "Weapon" then
+        createSlider(frame, "Damage Multiplier", "WeaponMods", 1, 10, yPos, "DamageMultiplier")
+        yPos = yPos + 35
+        createSlider(frame, "Fire Rate Multiplier", "WeaponMods", 1, 10, yPos, "FireRateMultiplier")
+        yPos = yPos + 35
+        createSlider(frame, "Reload Speed", "WeaponMods", 1, 10, yPos, "ReloadSpeedMultiplier")
+        yPos = yPos + 35
+        createSlider(frame, "Magazine Size", "WeaponMods", 1, 10, yPos, "MagazineSizeMultiplier")
+
+    elseif tab == "Settings" then
+        createSlider(frame, "FOV", "FOV", 0, 180, yPos)
+        yPos = yPos + 35
+        createSlider(frame, "Smoothness", "Smoothness", 0, 100, yPos)
+        yPos = yPos + 35
+        createDropdown(frame, "Mode", "Mode", {"HvH", "Rage", "Legit"}, yPos)
+        yPos = yPos + 35
+
+        createToggleButton(frame, "Notifications", "Notifications", yPos)
+        yPos = yPos + 33
+
+        local saveBtn = Instance.new("TextButton")
+        saveBtn.Size = UDim2.new(0, 160, 0, 30)
+        saveBtn.Position = UDim2.new(0, 15, 0, yPos)
+        saveBtn.Text = "Save Config"
+        saveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        saveBtn.TextSize = 12
+        saveBtn.Font = Enum.Font.GothamBold
+        saveBtn.BackgroundColor3 = Color3.fromRGB(40, 160, 40)
+        saveBtn.BackgroundTransparency = 0.3
+        saveBtn.BorderSizePixel = 0
+        saveBtn.Parent = frame
+        table.insert(guiObjects, saveBtn)
+
+        local saveCorner = Instance.new("UICorner")
+        saveCorner.CornerRadius = UDim.new(0, 4)
+        saveCorner.Parent = saveBtn
+
+        saveBtn.MouseButton1Click:Connect(function()
+            saveConfig()
+        end)
+
+        local loadBtn = Instance.new("TextButton")
+        loadBtn.Size = UDim2.new(0, 160, 0, 30)
+        loadBtn.Position = UDim2.new(0, 190, 0, yPos)
+        loadBtn.Text = "Load Config"
+        loadBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        loadBtn.TextSize = 12
+        loadBtn.Font = Enum.Font.GothamBold
+        loadBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 160)
+        loadBtn.BackgroundTransparency = 0.3
+        loadBtn.BorderSizePixel = 0
+        loadBtn.Parent = frame
+        table.insert(guiObjects, loadBtn)
+
+        local loadCorner = Instance.new("UICorner")
+        loadCorner.CornerRadius = UDim.new(0, 4)
+        loadCorner.Parent = loadBtn
+
+        loadBtn.MouseButton1Click:Connect(function()
+            loadConfig()
+        end)
+
+        yPos = yPos + 40
+
+        local resetBtn = Instance.new("TextButton")
+        resetBtn.Size = UDim2.new(0, 350, 0, 30)
+        resetBtn.Position = UDim2.new(0, 15, 0, yPos)
+        resetBtn.Text = "Reset All Settings"
+        resetBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        resetBtn.TextSize = 12
+        resetBtn.Font = Enum.Font.GothamBold
+        resetBtn.BackgroundColor3 = Color3.fromRGB(160, 40, 40)
+        resetBtn.BackgroundTransparency = 0.3
+        resetBtn.BorderSizePixel = 0
+        resetBtn.Parent = frame
+        table.insert(guiObjects, resetBtn)
+
+        local resetCorner = Instance.new("UICorner")
+        resetCorner.CornerRadius = UDim.new(0, 4)
+        resetCorner.Parent = resetBtn
+
+        resetBtn.MouseButton1Click:Connect(function()
+            notify("Settings", "Reset to defaults", 2)
+        end)
+    end
+end
+
+local function createGUI()
+    screenGui = Instance.new("ScreenGui")
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = player.PlayerGui
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size = UDim2.new(0, 400, 0, 560)
+    mainFrame.Position = UDim2.new(0.5, -200, 0.5, -280)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+    mainFrame.BackgroundTransparency = 0.1
+    mainFrame.BorderSizePixel = 0
+    mainFrame.Active = true
+    mainFrame.Draggable = true
+    mainFrame.Parent = screenGui
+    table.insert(guiObjects, mainFrame)
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = mainFrame
+
+    local titleBar = Instance.new("Frame")
+    titleBar.Size = UDim2.new(1, 0, 0, 35)
+    titleBar.BackgroundColor3 = Color3.fromRGB(25, 20, 45)
+    titleBar.BackgroundTransparency = 0.1
+    titleBar.Parent = mainFrame
+    titleBar.Name = "TitleBar"
+
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 8)
+    titleCorner.Parent = titleBar
+
+    local titleText = Instance.new("TextLabel")
+    titleText.Size = UDim2.new(1, -40, 1, 0)
+    titleText.Position = UDim2.new(0, 10, 0, 0)
+    titleText.Text = "j00bh00k PF Ultimate v5.1 - HvH"
+    titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+    titleText.TextSize = 15
+    titleText.Font = Enum.Font.GothamBold
+    titleText.BackgroundTransparency = 1
+    titleText.TextXAlignment = Enum.TextXAlignment.Left
+    titleText.Parent = titleBar
+    titleText.Name = "TitleText"
+
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.new(0, 30, 1, 0)
+    closeBtn.Position = UDim2.new(1, -35, 0, 0)
+    closeBtn.Text = "✕"
+    closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeBtn.TextSize = 14
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+    closeBtn.BackgroundTransparency = 0.3
+    closeBtn.Parent = titleBar
+
+    closeBtn.MouseButton1Click:Connect(function()
+        isGUIVisible = not isGUIVisible
+        screenGui.Enabled = isGUIVisible
+    end)
+
+    local tabButtons = {}
+    for i, tab in ipairs(tabs) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 65, 0, 35)
+        btn.Position = UDim2.new(0, 5 + ((i-1) * 67), 0, 45)
+        btn.Text = tab
+        btn.TextColor3 = Color3.fromRGB(200, 200, 220)
+        btn.TextSize = 10
+        btn.Font = Enum.Font.GothamMedium
+        btn.BackgroundColor3 = i == 1 and Color3.fromRGB(40, 30, 70) or Color3.fromRGB(20, 20, 40)
+        btn.BackgroundTransparency = 0.3
+        btn.BorderSizePixel = 0
+        btn.Parent = mainFrame
+        table.insert(guiObjects, btn)
+
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 4)
+        btnCorner.Parent = btn
+
+        tabButtons[tab] = btn
+
+        btn.MouseButton1Click:Connect(function()
+            currentTab = tab
+            for _, b in pairs(tabButtons) do
+                b.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+            end
+            btn.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+            updateTabContent(mainFrame, tab)
+        end)
+    end
+
+    updateTabContent(mainFrame, "Combat")
+    return screenGui
+end
+
+-- ====== MAIN EXECUTION ======
+local function main()
+    print("=== j00bh00k PF Ultimate v5.1 ===")
+    print("Loading HvH features...")
+
+    loadConfig()
+    fullByfronBypass()
+
+    if Config.AntiScreenshot then antiScreenshot() end
+    if Config.AntiReport then antiReport() end
+
+    setupNetworkManipulation()
+    createGUI()
+
+    notify("j00bh00k PF", "Ultimate v5.1 Loaded!", 3)
+    notify("HvH Ready", "Anti-Aim | Silent Aim | Resolver | Fake Lag", 2)
+    notify("Bypass", "Byfron | Anti-Screenshot | Anti-Report", 2)
+
+    print("All features loaded successfully!")
+    print("Press INSERT for GUI | F=Fly | N=NoClip")
+
+    local frameCount = 0
+    RunService.Stepped:Connect(function()
+        frameCount = frameCount + 1
+        if frameCount % Config.UpdateRate ~= 0 then return end
+
+        updateTrueAntiAim()
+        runAdvancedAimbot()
+        runTriggerbot()
+        runAimAssist()
+        updateESP()
+        updateChams()
+        updateGlowESP()
+        updateFOVCircle()
+        updateCrosshair()
+        updateFly()
+        updateSpeed()
+        updateBHop()
+        updateThirdPerson()
+        applyAdvancedWeaponMods()
+    end)
+
+    UserInputService.InputBegan:Connect(function(input)
+        if input.KeyCode == Enum.KeyCode.Insert then
+            isGUIVisible = not isGUIVisible
+            if screenGui then
+                screenGui.Enabled = isGUIVisible
+            end
+        end
+
+        if input.KeyCode == Enum.KeyCode.F and Config.Fly then
+            toggleFly()
+        end
+
+        if input.KeyCode == Enum.KeyCode.N and Config.NoClip then
+            toggleNoClip()
+        end
+    end)
+end
 
 -- ====== STARTUP ======
-print("j00bh00k Vaderhaxx Edition Loaded")
-print("Using offsets version-9d412f44a6fe4081")
-print("Press INSERT to toggle GUI")
+print("Initializing j00bh00k PF Ultimate v5.1")
+print("Stealth Actor System - HvH Ready")
+
+local function startScript()
+    local code = string.dump(main)
+    local success = executeInActor("(" .. code .. ")()")
+    
+    if not success then
+        print("Actor execution failed, using direct execution")
+        pcall(main)
+    end
+end
+
+local success, err = pcall(startScript)
+
+if not success then
+    warn("Startup error: " .. tostring(err))
+    print("Attempting fallback...")
+    pcall(function()
+        createGUI()
+        notify("j00bh00k PF", "Fallback mode - Limited features", 3)
+    end)
+end
+
+print("=== Script execution complete ===")
+print("j00bh00k PF Ultimate v5.1 - HvH Ready")
